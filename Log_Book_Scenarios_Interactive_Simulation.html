@@ -1,0 +1,3166 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="handbook">
+  <title>National 5 Practical Woodworking — Log Book Simulator &amp; Builder</title>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Handbook) */
+      --background: #ffffff;
+      --surface-container-low: #f3f2f1;
+      --surface-container: #e8e7e5;
+      --surface-container-high: #dbdad9;
+
+      /* Ink */
+      --on-surface: #0b0c0c;
+      --on-surface-variant: #505a5f;
+
+      /* Rules */
+      --outline: #0b0c0c;
+      --outline-variant: #b1b4b6;
+
+      /* Accents */
+      --primary: #162e51;
+      --on-primary: #ffffff;
+      --primary-container: #d2e2f1;
+      --on-primary-container: #0c2d4a;
+      --secondary: #4c2c92;
+      --tertiary: #1a569e;
+      --error: #d4351c;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #1a569e;
+      --data-2: #c75a0a;
+      --data-3: #28a197;
+      --data-4: #4c2c92;
+      --data-context: #b1b4b6;
+
+      /* Fonts */
+      --font-headline: 'Public Sans', sans-serif;
+      --font-body: 'Public Sans', sans-serif;
+      --font-label: 'Public Sans', sans-serif;
+
+      /* Shape */
+      --rounded: 0;
+      --rounded-lg: 0;
+      --rounded-full: 0;
+
+      /* Style effects */
+      --top-index-rule: 6px solid var(--primary);
+      --inset-rule: 5px solid var(--tertiary);
+      --inset-rule-error: 5px solid var(--error);
+      --inset-rule-positive: 5px solid var(--positive);
+      --inset-rule-warning: 5px solid var(--warning);
+      --button-ground: 0 2px 0 #091526;
+      --button-ground-secondary: 0 2px 0 #858686;
+      --focus-yellow: #ffdd00;
+      --focus-ring: 3px solid var(--focus-yellow);
+      --focus-bar: inset 0 0 0 2px var(--on-surface);
+      --focus-underline: 0 -2px var(--focus-yellow), 0 4px var(--on-surface);
+
+      /* Shared semantic tokens */
+      --positive: #00703c;
+      --positive-container: #e6f4ec;
+      --warning: #945200;
+      --warning-container: #fef4e6;
+      --error-container: #fdecea;
+      --focus: var(--focus-yellow);
+
+      /* Tool type scale */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: var(--on-surface);
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+    h1 {
+      font-size: var(--display-size);
+      font-weight: 800;
+      line-height: 1.1;
+    }
+    h2 {
+      font-size: var(--headline-size);
+      font-weight: 800;
+      line-height: 1.15;
+    }
+    h3 {
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    p {
+      margin: 0;
+      max-width: 68ch;
+    }
+    .lede {
+      font-size: var(--subhead-size);
+      color: var(--on-surface-variant);
+      max-width: 68ch;
+      margin-top: var(--space-sm);
+    }
+    .hint {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Handbook index header */
+    .index-header {
+      border-top: var(--top-index-rule);
+      border-bottom: 1px solid var(--on-surface);
+      padding: var(--space-sm) 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .index-header-right {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    /* Status tag */
+    .status-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+    }
+    .status-tag--positive {
+      background: var(--positive-container);
+      color: var(--positive);
+    }
+    .status-tag--warning {
+      background: var(--warning-container);
+      color: var(--warning);
+    }
+    .status-tag--error {
+      background: var(--error-container);
+      color: var(--error);
+    }
+
+    /* Step badge */
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      flex-shrink: 0;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 800;
+      font-size: 0.8125rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Inset panel */
+    .inset {
+      border-left: var(--inset-rule);
+      background: var(--surface-container-low);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .inset--positive {
+      border-left: var(--inset-rule-positive);
+      background: var(--positive-container);
+    }
+    .inset--warning {
+      border-left: var(--inset-rule-warning);
+      background: var(--warning-container);
+    }
+    .inset--error {
+      border-left: var(--inset-rule-error);
+      background: var(--background);
+    }
+
+    /* Grounded buttons */
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      font: 600 var(--body-size)/1.2 var(--font-label);
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 0;
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      box-shadow: var(--button-ground);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .button:hover {
+      background: var(--on-primary-container);
+    }
+    .button--secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      box-shadow: var(--button-ground-secondary);
+      border: 1px solid var(--outline-variant);
+    }
+    .button--secondary:hover {
+      background: var(--surface-container);
+    }
+    .button--danger {
+      background: var(--background);
+      color: var(--error);
+      border: 2px solid var(--error);
+      box-shadow: var(--button-ground-secondary);
+    }
+    .button--danger:hover {
+      background: var(--error-container);
+    }
+    .button:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+    .button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Yellow focus treatment */
+    .button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible,
+    button:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: 0;
+      box-shadow: var(--focus-bar);
+    }
+    a {
+      color: var(--tertiary);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1px;
+    }
+    a:hover {
+      text-decoration-thickness: 3px;
+    }
+    a:visited {
+      color: var(--secondary);
+    }
+    a:focus-visible {
+      outline: none;
+      background: var(--focus-yellow);
+      color: var(--on-surface);
+      text-decoration: none;
+      box-shadow: var(--focus-underline);
+    }
+
+    /* Summary KPI strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-tile {
+      border-left: var(--inset-rule);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .kpi-label {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--on-surface-variant);
+    }
+    .kpi-value {
+      font-size: var(--headline-size);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      line-height: 1.1;
+    }
+    .kpi-desc {
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+
+    /* Toolbar / action bar */
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Form fields */
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field label {
+      font-weight: 700;
+      font-size: var(--body-size);
+      color: var(--on-surface);
+    }
+    .field input[type="text"],
+    .field input[type="date"],
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: var(--space-sm) var(--space-md);
+      border: 2px solid var(--outline);
+      border-radius: var(--rounded);
+      background: var(--background);
+      color: var(--on-surface);
+      min-height: 44px;
+    }
+    .field select {
+      padding-right: var(--space-xl);
+    }
+    .field textarea {
+      min-height: 112px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    /* Main Simulator Workbench (Asymmetric 2-column grid) */
+    .workbench-layout {
+      display: grid;
+      grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    /* Scenario navigation list */
+    .scenario-nav {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      border-top: 3px solid var(--outline);
+      padding-top: var(--space-md);
+    }
+    .nav-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .nav-group-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      padding-bottom: var(--space-xs);
+      border-bottom: 1px solid var(--outline-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .scenario-btn {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      width: 100%;
+      text-align: left;
+      background: var(--background);
+      border: 0;
+      border-left: 4px solid transparent;
+      border-bottom: 1px solid var(--outline-variant);
+      padding: var(--space-sm) var(--space-sm);
+      min-height: 44px;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .scenario-btn:hover {
+      background: var(--surface-container-low);
+    }
+    .scenario-btn.is-active {
+      border-left-color: var(--primary);
+      background: var(--surface-container-low);
+      font-weight: 700;
+    }
+    .scenario-btn-title {
+      display: block;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      line-height: 1.3;
+    }
+    .scenario-btn-sub {
+      display: block;
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      font-weight: 400;
+      margin-top: 2px;
+    }
+    .scenario-state-dot {
+      flex-shrink: 0;
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      margin-top: 2px;
+    }
+    .scenario-state-dot.is-ready {
+      background: var(--positive-container);
+      color: var(--positive);
+    }
+    .scenario-state-dot.is-progress {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Active stage */
+    .stage-panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      border-top: 3px solid var(--outline);
+      padding-top: var(--space-md);
+    }
+    .stage-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .stage-title-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    /* Simulator split inside stage */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .svg-frame {
+      border: 2px solid var(--outline);
+      background: var(--background);
+      padding: var(--space-sm);
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .svg-frame svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .sim-readout {
+      border-top: 1px solid var(--outline-variant);
+      padding-top: var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-size: 0.875rem;
+    }
+
+    /* Simulator controls */
+    .controls-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .control-box {
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      border-left: 4px solid var(--primary);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+      min-height: 36px;
+      cursor: pointer;
+    }
+    .slider-val {
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      min-width: 64px;
+      text-align: right;
+    }
+    .segmented-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .seg-btn {
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 40px;
+      border: 2px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .seg-btn.is-selected {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Interactive Checklist */
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .checklist-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+      cursor: pointer;
+      min-height: 44px;
+    }
+    .check-item:hover {
+      background: var(--surface-container-low);
+    }
+    .check-item input[type="checkbox"] {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      margin: 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .check-item-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 0.9375rem;
+    }
+    .check-item-why {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Reflection & SQA Coach */
+    .reflection-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      border-top: 2px solid var(--outline);
+      padding-top: var(--space-md);
+    }
+    .reflection-fields {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .proc-date-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(180px, 1fr);
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .coach-panel {
+      border-left: var(--inset-rule);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .coach-panel.is-pass {
+      border-left: var(--inset-rule-positive);
+      background: var(--positive-container);
+    }
+    .coach-panel.is-warn {
+      border-left: var(--inset-rule-warning);
+      background: var(--warning-container);
+    }
+    .coach-list {
+      margin: var(--space-xs) 0 0 0;
+      padding-left: var(--space-lg);
+      font-size: 0.9375rem;
+    }
+
+    /* Safe working rubric table */
+    .rubric-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+    }
+    .rubric-table th,
+    .rubric-table td {
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+    }
+    .rubric-table thead th {
+      border-bottom: 2px solid var(--outline);
+      font-weight: 700;
+    }
+    .rubric-table td.num,
+    .rubric-table th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      width: 80px;
+      font-weight: 800;
+    }
+    .rubric-row-btn {
+      cursor: pointer;
+    }
+    .rubric-row-btn:hover td {
+      background: var(--surface-container-low);
+    }
+    .rubric-row-btn.is-selected td {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 700;
+    }
+
+    /* Official SQA Candidate Log Book Preview Section */
+    .logbook-section {
+      border-top: var(--top-index-rule);
+      padding-top: var(--space-xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .logbook-document {
+      border: 2px solid var(--outline);
+      background: var(--background);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .sqa-table-wrap {
+      overflow-x: auto;
+    }
+    .sqa-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    .sqa-table th,
+    .sqa-table td {
+      border: 1px solid var(--outline);
+      padding: var(--space-sm);
+      text-align: left;
+      vertical-align: top;
+    }
+    .sqa-table thead th {
+      background: var(--surface-container-low);
+      font-weight: 700;
+    }
+    .sqa-table .num-col {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .sqa-empty-cell {
+      color: var(--on-surface-variant);
+      font-style: italic;
+    }
+    .sqa-note-list {
+      margin: 0;
+      padding-left: var(--space-lg);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    .footer-note {
+      border-top: 1px solid var(--outline-variant);
+      padding-top: var(--space-md);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 900px) {
+      .workbench-layout {
+        grid-template-columns: 1fr;
+      }
+      .sim-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-sm);
+      }
+      .proc-date-grid {
+        grid-template-columns: 1fr;
+      }
+      .logbook-document {
+        padding: var(--space-sm);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* Print / Save as PDF: output ONLY the SQA Candidate Log Book cleanly */
+    @media print {
+      body {
+        background: var(--background);
+        font-size: 10pt;
+        line-height: 1.35;
+      }
+      .page-grid {
+        max-width: none;
+        padding: 0;
+        margin: 0;
+        display: block;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .logbook-section {
+        border-top: 0;
+        padding-top: 0;
+        margin: 0;
+      }
+      .logbook-document {
+        border: 0;
+        padding: 0;
+      }
+      .sqa-table {
+        font-size: 9pt;
+        page-break-inside: auto;
+      }
+      .sqa-table thead {
+        display: table-header-group;
+      }
+      .sqa-table tr {
+        page-break-inside: avoid;
+      }
+      .print-break-before {
+        page-break-before: always;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- Top Handbook Index Header -->
+    <header class="no-print">
+      <div class="index-header">
+        <span>National 5 Practical Woodworking · Workshop Log Book Simulator</span>
+        <div class="index-header-right">
+          <span id="save-status-badge" class="status-tag" aria-live="polite">
+            <i data-lucide="cloud-check" width="14" height="14" aria-hidden="true"></i>
+            <span id="save-status-text">Initialising workspace…</span>
+          </span>
+        </div>
+      </div>
+
+      <div style="padding-top: var(--space-md);">
+        <h1>Practical Woodworking Candidate Log Book Simulator</h1>
+        <p class="lede">
+          Work through realistic workshop machine setups, hand tool repairs, and safety checks.
+          Test your setup interactively, write your log book reflections against SQA marking standards,
+          and export your completed 15-mark Candidate Log Book to PDF or Word (.doc).
+        </p>
+      </div>
+    </header>
+
+    <!-- Live Summary Strip -->
+    <section class="no-print" aria-label="Progress and marks summary">
+      <div class="kpi-grid">
+        <div class="kpi-tile">
+          <span class="kpi-label">Machine &amp; Power Tools</span>
+          <span class="kpi-value" id="kpi-machine-count">0 / 5</span>
+          <span class="kpi-desc" id="kpi-machine-desc">Procedures meeting SQA detail standard</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="kpi-label">Hand Tool Care</span>
+          <span class="kpi-value" id="kpi-tool-count">0 / 5</span>
+          <span class="kpi-desc" id="kpi-tool-honing">Mandatory honing: Not yet completed</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="kpi-label">Safe Working Procedures</span>
+          <span class="kpi-value" id="kpi-safety-score">5 / 5</span>
+          <span class="kpi-desc" id="kpi-safety-desc">Self-assessed / assessor rubric band</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="kpi-label">Estimated Log Book Total</span>
+          <span class="kpi-value" id="kpi-total-score">5 / 15</span>
+          <span class="kpi-desc">Auto-saved automatically in your workspace</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Candidate Details & Export Controls -->
+    <section class="no-print inset" aria-label="Candidate details and export controls">
+      <div class="action-bar">
+        <div>
+          <h2>Candidate Details &amp; Export</h2>
+          <p class="hint">Your name, centre, dates, simulator setups, and reflections are saved automatically whenever you make a change.</p>
+        </div>
+        <div class="action-group">
+          <button type="button" class="button" onclick="printLogBook()">
+            <i data-lucide="printer" width="18" height="18" aria-hidden="true"></i>
+            Print / Save as PDF
+          </button>
+          <button type="button" class="button button--secondary" onclick="exportWordDoc()">
+            <i data-lucide="file-text" width="18" height="18" aria-hidden="true"></i>
+            Download Word (.doc)
+          </button>
+          <button type="button" id="reset-progress-btn" class="button button--danger" onclick="handleResetProgress(this)">
+            <i data-lucide="rotate-ccw" width="18" height="18" aria-hidden="true"></i>
+            Clear &amp; reset progress
+          </button>
+        </div>
+      </div>
+
+      <div id="export-feedback" class="hint" style="margin-top: var(--space-sm);" aria-live="polite"></div>
+
+      <div class="field-grid" style="margin-top: var(--space-md);">
+        <div class="field">
+          <label for="cand-name">Candidate name</label>
+          <input type="text" id="cand-name" placeholder="e.g. Jamie MacLeod" oninput="updateCandidateField('name', this.value)">
+        </div>
+        <div class="field">
+          <label for="cand-centre">Centre / School</label>
+          <input type="text" id="cand-centre" placeholder="e.g. Strathclyde High School" oninput="updateCandidateField('centre', this.value)">
+        </div>
+        <div class="field">
+          <label for="cand-assessor">Assessor name</label>
+          <input type="text" id="cand-assessor" placeholder="e.g. Mr R. Campbell" oninput="updateCandidateField('assessor', this.value)">
+        </div>
+        <div class="field">
+          <label for="cand-date">Log book date</label>
+          <input type="date" id="cand-date" oninput="updateCandidateField('date', this.value)">
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Interactive Simulator Workbench -->
+    <section class="no-print" aria-label="Workshop scenario simulator">
+      <div class="workbench-layout">
+        <!-- Left Scenario Selector -->
+        <nav class="scenario-nav" aria-label="Workshop scenarios">
+          <div class="nav-group">
+            <div class="nav-group-title">Section 1 · Machine &amp; Power Tools (Choose 5)</div>
+            <div id="nav-machines"></div>
+          </div>
+          <div class="nav-group">
+            <div class="nav-group-title">Section 2 · Hand Tool Care (5 Required)</div>
+            <div id="nav-tools"></div>
+          </div>
+          <div class="nav-group">
+            <div class="nav-group-title">Section 3 · Safe Working Procedures</div>
+            <div id="nav-safety"></div>
+          </div>
+        </nav>
+
+        <!-- Right Interactive Workbench Stage -->
+        <div class="stage-panel" id="stage-panel">
+          <!-- Rendered dynamically by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Official SQA Candidate Log Book Preview (also Print Target) -->
+    <section class="logbook-section" id="logbook-preview-section" aria-label="Candidate Log Book document preview">
+      <div class="no-print" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--space-md);">
+        <div>
+          <h2>Official Candidate Log Book View</h2>
+          <p class="hint">
+            Live preview of your completed Candidate Log Book tables. When you click <strong>Print / Save as PDF</strong>
+            or <strong>Download Word (.doc)</strong>, only this formatted document is exported.
+          </p>
+        </div>
+        <div class="action-group">
+          <button type="button" class="button button--secondary" onclick="scrollToWorkbench()">
+            <i data-lucide="arrow-up" width="16" height="16" aria-hidden="true"></i>
+            Back to simulator
+          </button>
+        </div>
+      </div>
+
+      <div class="logbook-document" id="logbook-document">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <footer class="footer-note no-print">
+      <p>
+        Grounded in National 5 Practical Woodworking course assessment materials, workshop scenario guides,
+        and 2022–23 Candidate Log Book marking commentaries. Remember: your assessor must observe your practical
+        skills directly in the workshop and discuss your marks with you before signing off.
+      </p>
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+
+  <script>
+    // =========================================================================
+    // 1. SCENARIO DEFINITIONS (100% Grounded in SQA N5 PWW Sources)
+    // =========================================================================
+    const MACHINE_SCENARIOS = [
+      {
+        id: `machine_pillar`,
+        category: `machine`,
+        slotDefault: 1,
+        title: `Pillar Drill: 6 mm Blind Hole (10 mm Depth)`,
+        shortTitle: `Pillar Drill (6 mm · 10 mm depth)`,
+        defaultProcedure: `Used the pillar drill with a 6 mm twist drill bit to drill a 10 mm blind hole in my frame rail`,
+        brief: `Scenario: You are required to set up the pillar drill with a 6 mm twist drill bit and set the depth stop to create a 10 mm deep blind hole.`,
+        controlsConfig: {
+          type: `pillar`,
+          targetBit: `6mm`,
+          targetDepth: 10
+        },
+        beforeChecks: [
+          { id: `pd_bit`, label: `Fitted the correct 6 mm twist drill bit squarely in the chuck and tightened all three chuck jaws`, why: `Prevents bit slip or wobble and ensures an accurate 6 mm hole.` },
+          { id: `pd_key`, label: `Removed the chuck key immediately after tightening the bit`, why: `A chuck key left in the chuck becomes a high-speed projectile at start-up.` },
+          { id: `pd_depth`, label: `Set and locked the depth stop to 10 mm using a steel rule`, why: `Controls blind hole depth accurately without drilling through the rail.` },
+          { id: `pd_scrap`, label: `Placed a sacrificial piece of scrap wood on the bed beneath the workpiece`, why: `Protects the cast-iron machine table and reduces breakout.` },
+          { id: `pd_clamp`, label: `Adjusted bed height, clamped the workpiece securely in a machine vice/cramp, and closed the safety guard`, why: `Stops the workpiece spinning or snatching on the drill bit.` },
+          { id: `pd_ppe`, label: `Put on safety goggles, tucked away loose clothing/hair, and confirmed dust extraction`, why: `Protects eyes from flying wood chips and prevents entanglement.` }
+        ],
+        afterChecks: [
+          { id: `pd_off`, label: `Switched off power and waited for the chuck to come to a complete stop`, why: `Never touch the chuck or workpiece while the spindle is coasting.` },
+          { id: `pd_unclamp`, label: `Unclamped the workpiece, removed the 6 mm bit, and returned bit and chuck key to storage`, why: `Leaves the drill safe for the next pupil and protects the cutting edges.` },
+          { id: `pd_clean`, label: `Brushed wood shavings and dust clear from the bed and vice (never blowing or using bare hands)`, why: `Keeps the bed flat for accurate future setups.` },
+          { id: `pd_inspect`, label: `Checked the drill bit and safety guard for damage and reset the depth stop`, why: `Identifies any worn or bent bit immediately.` }
+        ],
+        beforeKeywords: [`6`, `bit`, `chuck`, `depth`, `10`, `clamp`, `vice`, `guard`, `scrap`, `key`],
+        afterKeywords: [`switch`, `off`, `stop`, `remove`, `bit`, `clean`, `brush`, `damage`, `unclamp`],
+        coachTip: `SQA exemplar guidance: Mention the specific drill bit size (6 mm), setting the depth stop to 10 mm, removing the chuck key, clamping the workpiece with scrap wood beneath, and lowering the safety guard.`
+      },
+      {
+        id: `machine_lathe`,
+        category: `machine`,
+        slotDefault: 2,
+        title: `Woodturning Lathe: Setting Up a Blank`,
+        shortTitle: `Woodturning Lathe (Blank setup)`,
+        defaultProcedure: `Used the woodturning lathe to turn a rectangular timber blank into a cylindrical spindle`,
+        brief: `Scenario: Mount a timber blank between centres on the woodturning lathe and verify clearances, tool rest height, and speed before switching on.`,
+        controlsConfig: {
+          type: `lathe`,
+          minGap: 2,
+          maxGap: 4
+        },
+        beforeChecks: [
+          { id: `lt_spur`, label: `Marked centres on both ends of the blank and drove the fork (spur) centre firmly into the headstock end`, why: `Ensures positive drive without the blank slipping or flying off.` },
+          { id: `lt_tail`, label: `Brought up the tailstock with revolving centre engaged into the opposite end and locked both tailstock and quill`, why: `Supports the blank rigidly between centres.` },
+          { id: `lt_rest`, label: `Positioned the tool rest 2–3 mm clear of the blank corners, at or just below centre height, and locked it tightly`, why: `Prevents the chisel catching between the rest and the spinning wood.` },
+          { id: `lt_rotate`, label: `Rotated the workpiece by hand to check full 360° free clearance against the tool rest`, why: `Catches high corners or loose fittings before the motor runs.` },
+          { id: `lt_speed`, label: `Set the speed control to a low starting speed, closed guards, and switched on dust extraction and face visor`, why: `Square blanks must start slowly to avoid vibration.` }
+        ],
+        afterChecks: [
+          { id: `lt_stop`, label: `Switched off power and waited for a complete stop before touching the blank or moving the tool rest`, why: `Spinning blanks can cause severe friction burns or impact injury.` },
+          { id: `lt_release`, label: `Retracted the tailstock quill, removed the turned workpiece, and slid the tool rest clear`, why: `Leaves the centres clear and safe.` },
+          { id: `lt_dust`, label: `Switched off dust extraction and brushed all shavings and dust down from the lathe bed and headstock`, why: `Prevents sawdust build-up in slides and motors.` },
+          { id: `lt_check`, label: `Checked fork centre, revolving centre, and guards for damage and returned turning chisels safely`, why: `Ensures lathe tools remain sharp and safe.` }
+        ],
+        beforeKeywords: [`fork`, `spur`, `tailstock`, `tool rest`, `rotate`, `clearance`, `speed`, `extraction`, `centre`],
+        afterKeywords: [`complete stop`, `stop`, `switch`, `off`, `tailstock`, `tool rest`, `brush`, `dust`, `extraction`],
+        coachTip: `SQA exemplar warning: Candidate 1 scored 0 marks on the lathe because they missed setting the tool rest, rotating the workpiece by hand to check clearance, and used poor terminology. Include fork/spur centre, tailstock, tool rest height/clearance, hand rotation check, and speed control.`
+      },
+      {
+        id: `machine_mortise`,
+        category: `machine`,
+        slotDefault: 3,
+        title: `Mortise Machine: 20 mm Stub Mortise`,
+        shortTitle: `Mortise Machine (20 mm stub mortise)`,
+        defaultProcedure: `Used the mortise machine to cut a 6 mm stub mortise to a depth of 20 mm on my frame rail`,
+        brief: `Scenario: Set up the hollow-chisel mortise machine to cut a stub mortise with a depth stop setting of 20 mm.`,
+        controlsConfig: {
+          type: `mortise`,
+          targetChisel: `6mm`,
+          targetDepth: 20
+        },
+        beforeChecks: [
+          { id: `mm_tool`, label: `Fitted the 6 mm hollow chisel square to the fence and set the auger bit 1–2 mm proud inside the chisel`, why: `Prevents the auger rubbing inside the chisel and overheating.` },
+          { id: `mm_fence`, label: `Used the hand wheel to align the fence so the chisel centres accurately over the marked mortise gauge lines`, why: `Keeps the mortise walls equal and symmetrical.` },
+          { id: `mm_depth`, label: `Adjusted and locked the depth stop to 20 mm using a steel rule`, why: `Ensures every stub mortise stops cleanly at 20 mm.` },
+          { id: `mm_cramp`, label: `Cramped the workpiece tightly against the bed and fence using the machine cramp`, why: `Stops the timber lifting up when withdrawing the chisel.` },
+          { id: `mm_guard`, label: `Closed the safety guard, put on goggles, and confirmed dust extraction is on`, why: `Contains wood chips and guards the rotating auger.` }
+        ],
+        afterChecks: [
+          { id: `mm_off`, label: `Switched off power and waited for the auger to stop completely before releasing the cramp`, why: `Prevents accidental contact with the moving bit.` },
+          { id: `mm_remove`, label: `Unclamped the workpiece and checked the mortise depth against a rule`, why: `Confirms joint accuracy immediately.` },
+          { id: `mm_clean`, label: `Brushed wood chips from the bed, fence, and cramp screw`, why: `Keeps the fence sliding smoothly.` },
+          { id: `mm_inspect`, label: `Checked the hollow chisel and auger bit for scorch marks, chips, or bluntness`, why: `Blunt or binding chisels can crack under load.` }
+        ],
+        beforeKeywords: [`chisel`, `auger`, `fence`, `wheel`, `cramp`, `depth`, `20`, `guard`, `6`],
+        afterKeywords: [`switch`, `off`, `unclamp`, `cramp`, `clean`, `brush`, `chisel`, `damage`],
+        coachTip: `SQA exemplar guidance: Detail clamping the workpiece securely with the cramp, checking the hollow chisel/auger clearance, aligning the fence with the wheel, setting the depth stop to 20 mm, and closing guards.`
+      },
+      {
+        id: `machine_cordless`,
+        category: `machine`,
+        slotDefault: 4,
+        title: `Cordless Drill: Setting Up a Drill / Driver Bit`,
+        shortTitle: `Cordless Drill (Bit setup & driving)`,
+        defaultProcedure: `Used the cordless drill to drill pilot holes and drive countersunk screws into my carcase assembly`,
+        brief: `Scenario: Prepare the cordless drill to set up a drill bit or screwdriver bit and drive fixings cleanly without splitting or over-driving.`,
+        controlsConfig: {
+          type: `cordless`
+        },
+        beforeChecks: [
+          { id: `cd_bat`, label: `Checked the battery was fully charged and locked firmly into the drill base`, why: `Prevents the drill stalling mid-screw.` },
+          { id: `cd_bit`, label: `Selected the correct size drill bit / countersink / driver bit and tightened it centred in the keyless chuck`, why: `An off-centre or loose bit wobbles and damages screw heads.` },
+          { id: `cd_dir`, label: `Checked the forward/reverse direction selector was set to forward (clockwise)`, why: `Prevents burning the wood or failing to cut.` },
+          { id: `cd_torque`, label: `Adjusted the torque collar appropriately (drill symbol for drilling, mid-torque for driving screws)`, why: `Stops screws shearing or sinking too deep.` },
+          { id: `cd_clamp`, label: `Clamped the workpiece securely to the bench before drilling`, why: `Keeps both hands safe on the drill.` }
+        ],
+        afterChecks: [
+          { id: `cd_lock`, label: `Set the direction switch to the central locked position before removing the bit`, why: `Prevents accidental trigger presses while handling the chuck.` },
+          { id: `cd_store`, label: `Removed the drill bit, checked it was not bent or blunt, and returned it to the case`, why: `Protects bits and keeps toolkits complete.` },
+          { id: `cd_clean`, label: `Brushed sawdust off the drill body and cooling vents and placed battery on charger if low`, why: `Maintains motor cooling and readies the drill for next use.` }
+        ],
+        beforeKeywords: [`battery`, `charged`, `chuck`, `bit`, `direction`, `forward`, `torque`, `clamp`],
+        afterKeywords: [`lock`, `remove`, `bit`, `clean`, `battery`, `charge`, `damage`],
+        coachTip: `SQA exemplar guidance: Candidate 1 gained 1 mark by mentioning right bit size, tightly secured bit, battery fully charged, and rotation direction. Candidate 2 scored 0 for omitting rotation direction, battery charge, bit size, and torque!`
+      },
+      {
+        id: `machine_jigsaw`,
+        category: `machine`,
+        slotDefault: 5,
+        title: `Jigsaw: Preparing for Curved Cutting`,
+        shortTitle: `Jigsaw (Safe setup & curved cut)`,
+        defaultProcedure: `Used the jigsaw to cut the curved profile on the end panels of my woodworking project`,
+        brief: `Scenario: Inspect and prepare a corded jigsaw for safe use before cutting curved timber profiles.`,
+        controlsConfig: {
+          type: `jigsaw`
+        },
+        beforeChecks: [
+          { id: `js_cable`, label: `Inspected the plug, cable, and outer casing for cuts, loose wires, or cracks before plugging in`, why: `Essential electrical safety check on portable mains power tools.` },
+          { id: `js_blade`, label: `Selected a straight, sharp wood-cutting blade and locked it firmly into the blade lock`, why: `A bent or loose blade wanders off the line or snaps.` },
+          { id: `js_extract`, label: `Attached the dust extraction hose to the extraction port and checked the guard and baseplate are secure`, why: `Keeps the cutting line visible and captures fine wood dust.` },
+          { id: `js_speed`, label: `Set the switch/speed control to suit the timber thickness and ensured the cable runs behind the cut`, why: `Prevents cutting through the mains cable.` },
+          { id: `js_clamp`, label: `Clamped the workpiece securely with the waste side overhanging clear of the bench`, why: `Prevents sawing into the workbench and stops vibration.` }
+        ],
+        afterChecks: [
+          { id: `js_unplug`, label: `Switched off and unplugged the jigsaw from the mains before inspecting or removing the blade`, why: `Prevents unintended start-up.` },
+          { id: `js_blade_chk`, label: `Checked the detachable blade was straight and undamaged and disconnected dust extraction`, why: `Identifies overheated or bent blades.` },
+          { id: `js_coil`, label: `Brushed dust off the baseplate, coiled the cable loosely without kinks, and stored the jigsaw safely`, why: `Protects cable insulation from stress damage.` }
+        ],
+        beforeKeywords: [`plug`, `cable`, `casing`, `blade`, `lock`, `extraction`, `guard`, `clamp`, `speed`],
+        afterKeywords: [`unplug`, `switch`, `off`, `blade`, `extraction`, `coil`, `clean`, `damage`],
+        coachTip: `SQA exemplar warning: Candidate 1 scored 0 marks for only writing "plug and cable were ok" and "put it back in cupboard". You must detail checking cable/casing/plug, locking the blade, attaching extraction, securing workpiece, and checking guards.`
+      },
+      {
+        id: `machine_sander`,
+        category: `machine`,
+        slotDefault: null,
+        title: `Belt / Disc Sander: Edge & Chamfer Smoothing`,
+        shortTitle: `Belt / Disc Sander (Optional 6th)`,
+        defaultProcedure: `Used the belt and disc sander to clean up end grain and square edges on my timber components`,
+        brief: `Scenario: Check and prepare the belt or disc sander before smoothing end grain or edges cleanly.`,
+        controlsConfig: {
+          type: `sander`
+        },
+        beforeChecks: [
+          { id: `bs_belt`, label: `Checked the abrasive belt/disc for rips, worn patches, or loose edges and confirmed tracking`, why: `A torn belt can snag the workpiece and shatter.` },
+          { id: `bs_table`, label: `Checked the work table was locked square (90°) and positioned close to the abrasive surface`, why: `Prevents timber wedging in the gap between table and disc.` },
+          { id: `bs_guard`, label: `Checked safety guards were in position and switched on dust extraction and goggles`, why: `Fine sanding dust is a respiratory and eye hazard.` },
+          { id: `bs_side`, label: `Prepared to feed timber only on the downward-moving side of the disc / supported against the belt stop`, why: `Feeding on the upward side throws the workpiece upwards.` }
+        ],
+        afterChecks: [
+          { id: `bs_off`, label: `Switched off the machine and waited for the belt/disc to come to a complete stop`, why: `Never leave a coasting abrasive running unattended.` },
+          { id: `bs_inspect`, label: `Checked the abrasive belt/disc for rips, burn marks, or resin clogging`, why: `Ensures the machine is fit for the next pupil.` },
+          { id: `bs_clean`, label: `Closed any adjustable guards, switched off extraction after clearing dust, and brushed the table clean`, why: `Maintains a tidy, dust-free machine station.` }
+        ],
+        beforeKeywords: [`belt`, `disc`, `rips`, `damage`, `table`, `tight`, `guard`, `extraction`],
+        afterKeywords: [`switch`, `off`, `stop`, `rips`, `damage`, `guard`, `brush`, `dust`],
+        coachTip: `SQA exemplar warning: Simply writing "Belt sander" is NOT a procedure (0 marks). State what you sanded, and check specifically for belt rips, table tightness, guards in place, and dust extraction.`
+      }
+    ];
+
+    const TOOL_SCENARIOS = [
+      {
+        id: `tool_chisel`,
+        category: `tool`,
+        slotDefault: 1,
+        mandatory: true,
+        title: `Chisel Blade Honing (Mandatory SQA Entry)`,
+        shortTitle: `Chisel Honing (Mandatory)`,
+        defaultProcedure: `Honed a blunt bevel-edged chisel on the oilstone and tested it on scrap timber`,
+        brief: `Mandatory Scenario: The bevel-edged chisel blade is blunt. Report the issue to your assessor, hone the cutting edge at 30° on an oilstone, remove the burr, and test it on scrap timber.`,
+        controlsConfig: {
+          type: `chisel`,
+          targetAngle: 30
+        },
+        stepsChecklist: [
+          { id: `ch_report`, label: `Identified blunt/nicked edge and loose handle check; reported the chisel to my assessor`, why: `Required SQA sequence: identify issue -> report to assessor -> rectify.` },
+          { id: `ch_oil`, label: `Applied a few drops of light honing oil to the clean oilstone`, why: `Lubricates the cut and prevents metal filings clogging the stone pores.` },
+          { id: `ch_30`, label: `Held the chisel bevel at 30° (using honing guide or steady angle) and honed in smooth strokes until a wire burr formed`, why: `30° creates a strong, sharp secondary micro-bevel on a 25° ground edge.` },
+          { id: `ch_back`, label: `Laid the flat back of the chisel completely flat (0°) on the oilstone and drew lightly to remove the burr`, why: `Tipping the back ruins the flat reference face of the chisel.` },
+          { id: `ch_wipe`, label: `Wiped excess oil and metal swarf from both the chisel and the oilstone`, why: `Leaves the oilstone clean and prevents rust.` }
+        ],
+        verifyChecklist: [
+          { id: `ch_edge`, label: `Checked the cutting edge under good light for any remaining flat glint or nicks`, why: `A truly sharp edge reflects no light.` },
+          { id: `ch_handle`, label: `Checked the chisel handle and ferrule were tight and free from splits`, why: `Loose handles are unsafe under mallet blows.` },
+          { id: `ch_assessor`, label: `Had my assessor inspect the honed edge and tested clean paring cuts on scrap timber`, why: `Scrap wood test confirms smooth cutting without tearing fibres.` }
+        ],
+        fixKeywords: [`report`, `oil`, `stone`, `30`, `bevel`, `burr`, `wire`, `flat`, `back`],
+        checkKeywords: [`sharp`, `handle`, `assessor`, `teacher`, `scrap`, `test`, `light`, `cut`],
+        coachTip: `SQA mandatory rule: You MUST include honing a chisel or plane iron in Tool Care & Maintenance. Candidate 3 scored 0 marks for only writing "ran it back and forward on the oil stone". Include reporting to assessor, applying oil, honing at 30°, removing the burr on the flat back, and testing on scrap wood.`
+      },
+      {
+        id: `tool_plane`,
+        category: `tool`,
+        slotDefault: 2,
+        mandatory: false,
+        title: `Smoothing Plane: Setting for Thin Finishing Curls`,
+        shortTitle: `Smoothing Plane (Thin curls)`,
+        defaultProcedure: `Set up a smoothing plane to take thin finishing curls and tested it on scrap timber`,
+        brief: `Scenario: Set up the smoothing plane so the cap iron and blade produce thin, even curls without tearing or chattering, then test on scrap wood.`,
+        controlsConfig: {
+          type: `plane`,
+          targetSetback: 1.5,
+          targetDepth: 0.2
+        },
+        stepsChecklist: [
+          { id: `sp_report`, label: `Identified poor/uneven cut, reported to assessor, and slackened lever cap to inspect blade and cap iron`, why: `Checks blade sharpness and mouth clearance before adjusting.` },
+          { id: `sp_cap`, label: `Positioned the cap iron 1–2 mm back from the cutting edge and tightened the cap-iron screw firmly`, why: `Breaks shavings cleanly and prevents tear-out against the grain.` },
+          { id: `sp_lever`, label: `Replaced blade assembly bevel-down and engaged the lever cap snugly without over-tightening`, why: `Keeps the blade rigid while allowing fine brass-wheel adjustment.` },
+          { id: `sp_depth`, label: `Sighted along the sole and turned the brass depth wheel until the blade projected finely and evenly`, why: `Fine projection produces thin curls rather than thick chatter.` },
+          { id: `sp_lat`, label: `Adjusted the lateral lever until the cutting edge sat parallel to the plane sole`, why: `Prevents one corner digging grooves into the timber.` }
+        ],
+        verifyChecklist: [
+          { id: `sp_tight`, label: `Checked lever cap tension and ensured blade edge sat level across the sole`, why: `Confirms blade will not shift under planing pressure.` },
+          { id: `sp_scrap`, label: `Tested the plane along the grain on a scrap piece of timber to confirm thin continuous curls`, why: `Practical proof that the plane is set accurately.` },
+          { id: `sp_assessor`, label: `Had my assessor inspect the setup and retracted the blade slightly before storing on its side`, why: `Protects the honed edge on the bench.` }
+        ],
+        fixKeywords: [`lever`, `cap iron`, `1`, `2`, `bevel`, `depth`, `wheel`, `lateral`, `sole`],
+        checkKeywords: [`square`, `parallel`, `scrap`, `curls`, `shavings`, `assessor`, `teacher`, `tight`],
+        coachTip: `SQA guidance: Mention setting the cap iron 1–2 mm back from the edge, adjusting the depth wheel and lateral lever while sighting down the sole, and testing on scrap wood for thin curls.`
+      },
+      {
+        id: `tool_gauge`,
+        category: `tool`,
+        slotDefault: 3,
+        mandatory: false,
+        title: `Mortise Gauge: Setting for a 6 mm Mortise & Tenon`,
+        shortTitle: `Mortise Gauge (6 mm M&T setup)`,
+        defaultProcedure: `Set up a mortise gauge to mark a centred 6 mm mortise and tenon on 18 mm thick timber`,
+        brief: `Scenario: Given a working drawing showing a 6 mm mortise and tenon (6 mm cheek / 6 mm mortise / 6 mm cheek), set the mortise gauge accurately and verify centring.`,
+        controlsConfig: {
+          type: `gauge`,
+          targetGap: 6,
+          targetStock: 6
+        },
+        stepsChecklist: [
+          { id: `mg_report`, label: `Identified gauge needed setting to working drawing sizes, reported to assessor, and slackened the thumbscrew`, why: `Allows both the stock and movable spur screw to adjust freely.` },
+          { id: `mg_spurs`, label: `Used a steel rule to set the distance between the fixed and movable spurs to 6 mm (matching the mortise chisel)`, why: `Ensures the tenon thickness matches the mortise width exactly.` },
+          { id: `mg_stock`, label: `Adjusted the stock to set the distance from the stock face to the inner spur to 6 mm`, why: `Positions the 6 mm mortise centrally on 18 mm timber.` },
+          { id: `mg_lock`, label: `Tightened the thumbscrew firmly so neither spur nor stock could move during scribing`, why: `Prevents measurements drifting mid-marking.` }
+        ],
+        verifyChecklist: [
+          { id: `mg_tight`, label: `Checked the thumbscrew was tight and re-measured both 6 mm dimensions against the steel rule`, why: `Confirms accurate transfer from working drawing.` },
+          { id: `mg_centre`, label: `Tested on scrap wood by scribing lightly from both face sides to check the paired lines overlapped exactly`, why: `Scribing from both sides proves the mortise is centred.` },
+          { id: `mg_assessor`, label: `Got my assessor to verify the gauge setting before marking out my project components`, why: `Prevents costly marking-out errors on finished stock.` }
+        ],
+        fixKeywords: [`thumbscrew`, `slack`, `rule`, `6`, `spur`, `stock`, `tight`],
+        checkKeywords: [`thumbscrew`, `both sides`, `centred`, `scrap`, `assessor`, `teacher`, `6`],
+        coachTip: `SQA exemplar: Candidate 1 earned 1 full mark by stating exact 6 mm spur gap and 6 mm stock distance, tightening the thumbscrew, checking centring from both sides, and getting the teacher to check.`
+      },
+      {
+        id: `tool_coping`,
+        category: `tool`,
+        slotDefault: 4,
+        mandatory: false,
+        title: `Coping Saw: Reversing & Tensioning the Blade`,
+        shortTitle: `Coping Saw (Blade orientation)`,
+        defaultProcedure: `Replaced and tensioned a coping saw blade that was fitted backwards`,
+        brief: `Scenario: Problem — the coping saw blade has been fitted facing the wrong way and feels loose. Report it, refit the blade with teeth pointing correctly, tension it, and test on scrap.`,
+        controlsConfig: {
+          type: `coping`
+        },
+        stepsChecklist: [
+          { id: `cs_report`, label: `Identified the teeth were pointing away from the handle and reported the issue to my assessor`, why: `Coping saws cut on the pull stroke; forward-facing teeth jam and snap.` },
+          { id: `cs_loosen`, label: `Turned the wooden handle anticlockwise to release tension and unhooked the blade pins`, why: `Releases frame spring tension safely.` },
+          { id: `cs_flip`, label: `Flipped the blade around so the teeth point towards the handle and seated both pins squarely in the frame slots`, why: `Teeth pointing towards the handle cut smoothly on the pull stroke.` },
+          { id: `cs_tighten`, label: `Lined up the blade parallel with the frame and turned the handle clockwise until the blade was taut`, why: `Keeps the thin blade straight during curved cuts.` }
+        ],
+        verifyChecklist: [
+          { id: `cs_dir`, label: `Checked teeth pointed towards the handle and confirmed blade was not twisted`, why: `Twisted blades wander off the pencil line.` },
+          { id: `cs_ten`, label: `Checked the handle was tight and blade tension felt firm`, why: `Loose blades buckle on the return stroke.` },
+          { id: `cs_test`, label: `Got my assessor to check it and tested a curved cut on a scrap piece of wood`, why: `Confirms smooth cutting action before working on project pieces.` }
+        ],
+        fixKeywords: [`anticlockwise`, `loosen`, `flip`, `teeth`, `handle`, `clockwise`, `tighten`, `align`],
+        checkKeywords: [`right way`, `teeth`, `tight`, `assessor`, `teacher`, `scrap`, `test`],
+        coachTip: `SQA exemplar: Candidate 3 earned 1 mark for clearly explaining turning the handle anticlockwise, flipping the blade so it aligned with the frame, tightening the handle, getting the teacher to check, and testing on scrap wood.`
+      },
+      {
+        id: `tool_plough`,
+        category: `tool`,
+        slotDefault: 5,
+        mandatory: false,
+        title: `Plough / Rebate Plane: 10 mm × 6 mm Groove Setup`,
+        shortTitle: `Plough / Rebate Plane (10 × 6 mm)`,
+        defaultProcedure: `Set up a plough plane with fence at 10 mm and depth stop at 6 mm to cut a drawer base groove`,
+        brief: `Scenario: Set up the plough/rebate plane using a steel rule so the fence/guide is 10 mm from the blade and the depth stop is set to 6 mm, then test on scrap wood.`,
+        controlsConfig: {
+          type: `plough`,
+          targetFence: 10,
+          targetDepth: 6
+        },
+        stepsChecklist: [
+          { id: `pp_report`, label: `Identified plane needed setting to drawing sizes, reported to assessor, and checked blade sharpness`, why: `A blunt cutter tears groove edges.` },
+          { id: `pp_fence`, label: `Slackened the fence thumbscrews, set the fence/guide 10 mm from the blade using a steel rule, and tightened firmly`, why: `Controls the exact position of the groove from the timber face.` },
+          { id: `pp_depth`, label: `Slackened the depth stop knob, set the depth stop to 6 mm above the blade edge with a steel rule, and tightened`, why: `Stops the cut automatically at exactly 6 mm deep.` },
+          { id: `pp_blade`, label: `Set the blade projection finely using the adjustment guide and tightened the locking screw`, why: `Takes controlled shavings without jamming.` }
+        ],
+        verifyChecklist: [
+          { id: `pp_screws`, label: `Checked all fence, depth stop, and blade screws were tight and re-checked 10 mm and 6 mm sizes`, why: `Prevents fence movement during planing.` },
+          { id: `pp_scrap`, label: `Tested on a scrap piece of wood working from front to back until the depth stop bottomed out at 6 mm`, why: `Starting at the front edge keeps the groove straight from end to end.` },
+          { id: `pp_assessor`, label: `Checked groove depth and width with a rule and showed the test piece to my assessor`, why: `Verifies joint fit before cutting the finished component.` }
+        ],
+        fixKeywords: [`slack`, `fence`, `10`, `rule`, `depth stop`, `6`, `tighten`, `blade`],
+        checkKeywords: [`tight`, `sharp`, `scrap`, `front to back`, `6`, `10`, `assessor`, `teacher`],
+        coachTip: `SQA exemplar: Candidate 3 earned 1 full mark on Procedure 5 by specifying setting the fence to 10 mm and depth stop to 6 mm with a steel rule, checking blade sharpness and tight screws, and testing from front to back on scrap wood.`
+      }
+    ];
+
+    const SAFETY_RUBRIC = [
+      { mark: 5, text: `Candidate has adhered to safe working procedures, with no need for reminders or interventions` },
+      { mark: 4, text: `Candidate has adhered to safe working procedures, with one reminder or intervention` },
+      { mark: 3, text: `Candidate has adhered to safe working procedures, with two reminders or interventions` },
+      { mark: 2, text: `Candidate has adhered to safe working procedures, with three or four reminders or interventions` },
+      { mark: 1, text: `Candidate has adhered to safe working procedures, with regular reminders or interventions` },
+      { mark: 0, text: `Candidate has adhered to safe working procedures, with constant reminders or interventions` }
+    ];
+
+    const SAFETY_CHECKLIST_ITEMS = [
+      {
+        group: `Personal Protective Equipment (PPE) & Attire`,
+        items: [
+          { id: `sf_goggles`, label: `Wear safety goggles or full-face visor when operating pillar drill, mortiser, sander, or woodturning lathe`, why: `Protects eyes from flying chips, dust, and snapping bits.` },
+          { id: `sf_apron`, label: `Wear a workshop apron with strings tied behind, sleeves rolled above elbows, and loose hair tied back`, why: `Loose clothing or hair can catch in rotating chucks and spindles.` },
+          { id: `sf_jewel`, label: `Remove rings, watches, lanyards, and loose jewellery before using any machinery`, why: `Prevents entanglement hazards around moving parts.` }
+        ]
+      },
+      {
+        group: `Workshop Conduct & Tool Safety`,
+        items: [
+          { id: `sf_faults`, label: `Inspect cables, guards, blades, and chucks before use and report any faults immediately to the assessor`, why: `Faulty equipment must be isolated before use.` },
+          { id: `sf_clamp`, label: `Always clamp workpieces securely in a vice, bench hook, or machine cramp — never hold timber freehand while drilling or chiselling`, why: `Keeps both hands behind sharp cutting edges.` },
+          { id: `sf_carry`, label: `Carry sharp chisels, saws, and planes with cutting edges pointing downwards at your side, and keep walkways clear`, why: `Prevents trip hazards and accidental cuts to others.` },
+          { id: `sf_extract`, label: `Confirm local dust extraction is running before sanding, turning, or machining, and wait for full stop before cleaning`, why: `Reduces wood-dust inhalation and protects fingers.` }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & PERSISTENCE (notebookAppApi)
+    // =========================================================================
+    function getTodayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, `0`);
+      const day = String(d.getDate()).padStart(2, `0`);
+      return `${y}-${m}-${day}`;
+    }
+
+    function createInitialState() {
+      const scenarios = {};
+      MACHINE_SCENARIOS.forEach(function (sc, idx) {
+        scenarios[sc.id] = {
+          includeInLogBook: idx < 5,
+          date: getTodayISO(),
+          procedureText: ``,
+          beforeText: ``,
+          afterText: ``,
+          checkedIds: {},
+          sim: getDefaultSimParams(sc.id)
+        };
+      });
+      TOOL_SCENARIOS.forEach(function (sc) {
+        scenarios[sc.id] = {
+          includeInLogBook: true,
+          date: getTodayISO(),
+          procedureText: ``,
+          fixText: ``,
+          checkText: ``,
+          checkedIds: {},
+          sim: getDefaultSimParams(sc.id)
+        };
+      });
+      return {
+        version: 1,
+        activeId: `machine_pillar`,
+        candidate: {
+          name: ``,
+          centre: ``,
+          assessor: ``,
+          date: getTodayISO()
+        },
+        scenarios: scenarios,
+        safety: {
+          checkedIds: {},
+          selectedMark: 5,
+          reflectionNote: ``
+        }
+      };
+    }
+
+    function getDefaultSimParams(id) {
+      switch (id) {
+        case `machine_pillar`:
+          return { bit: `4mm`, depthMm: 16, keyRemoved: false, scrapUnder: false, clamped: false, guardClosed: false };
+        case `machine_lathe`:
+          return { restGapMm: 8, speed: `2400`, rotatedByHand: false, tailstockLocked: false, visorOn: false };
+        case `machine_mortise`:
+          return { chiselSize: `8mm`, depthMm: 12, augerClearance: `0mm`, cramped: false, guardClosed: false };
+        case `machine_cordless`:
+          return { battery: `low`, direction: `reverse`, torque: 16, bitTight: false, clamped: false };
+        case `machine_jigsaw`:
+          return { cableOk: false, bladeType: `bent`, bladeLocked: false, extractionOn: false, clamped: false };
+        case `machine_sander`:
+          return { beltOk: false, tableLocked: false, guardSet: false, extractionOn: false };
+        case `tool_chisel`:
+          return { angleDeg: 20, oilApplied: false, honedBevel: false, flattenedBack: false, testedScrap: false };
+        case `tool_plane`:
+          return { capSetbackMm: 3.5, depthMm: 0.9, lateralDeg: 4, testedScrap: false };
+        case `tool_gauge`:
+          return { spurGapMm: 10, stockDistMm: 4, thumbscrewLocked: false, scribedBothSides: false };
+        case `tool_coping`:
+          return { teethDirection: `away`, tensioned: false, pinsAligned: false, testedScrap: false };
+        case `tool_plough`:
+          return { fenceMm: 6, depthMm: 10, knobsLocked: false, testedScrap: false };
+        default:
+          return {};
+      }
+    }
+
+    let appState = createInitialState();
+    let saveTimer = null;
+    let resetRevertTimer = null;
+    let latheSpinAngle = 0;
+
+    function setSaveStatus(statusType, text) {
+      const badge = document.getElementById(`save-status-badge`);
+      const label = document.getElementById(`save-status-text`);
+      if (label) label.textContent = text;
+      if (badge) {
+        badge.className = `status-tag`;
+        if (statusType === `saved`) badge.classList.add(`status-tag--positive`);
+        else if (statusType === `saving`) badge.classList.add(`status-tag--warning`);
+        else if (statusType === `error`) badge.classList.add(`status-tag--error`);
+      }
+    }
+
+    function formatClockTime() {
+      const now = new Date();
+      return now.toLocaleTimeString(`en-GB`, { hour: `2-digit`, minute: `2-digit`, second: `2-digit` });
+    }
+
+    async function persistState(immediate) {
+      setSaveStatus(`saving`, `Saving progress…`);
+      if (saveTimer) {
+        clearTimeout(saveTimer);
+        saveTimer = null;
+      }
+      const runSave = async function () {
+        try {
+          if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+            await window.notebookAppApi.setAppState(appState);
+          }
+          setSaveStatus(`saved`, `Saved automatically at ${formatClockTime()}`);
+        } catch (err) {
+          setSaveStatus(`error`, `Could not save workspace state`);
+        }
+      };
+      if (immediate) {
+        await runSave();
+      } else {
+        saveTimer = setTimeout(runSave, 250);
+      }
+    }
+
+    function mergeSavedState(saved) {
+      const fresh = createInitialState();
+      if (!saved || typeof saved !== `object`) return fresh;
+      if (typeof saved.activeId === `string`) fresh.activeId = saved.activeId;
+      if (saved.candidate && typeof saved.candidate === `object`) {
+        fresh.candidate.name = typeof saved.candidate.name === `string` ? saved.candidate.name : ``;
+        fresh.candidate.centre = typeof saved.candidate.centre === `string` ? saved.candidate.centre : ``;
+        fresh.candidate.assessor = typeof saved.candidate.assessor === `string` ? saved.candidate.assessor : ``;
+        fresh.candidate.date = typeof saved.candidate.date === `string` && saved.candidate.date ? saved.candidate.date : fresh.candidate.date;
+      }
+      if (saved.scenarios && typeof saved.scenarios === `object`) {
+        Object.keys(fresh.scenarios).forEach(function (id) {
+          const s = saved.scenarios[id];
+          if (!s || typeof s !== `object`) return;
+          if (typeof s.includeInLogBook === `boolean`) fresh.scenarios[id].includeInLogBook = s.includeInLogBook;
+          if (typeof s.date === `string` && s.date) fresh.scenarios[id].date = s.date;
+          if (typeof s.procedureText === `string`) fresh.scenarios[id].procedureText = s.procedureText;
+          if (typeof s.beforeText === `string`) fresh.scenarios[id].beforeText = s.beforeText;
+          if (typeof s.afterText === `string`) fresh.scenarios[id].afterText = s.afterText;
+          if (typeof s.fixText === `string`) fresh.scenarios[id].fixText = s.fixText;
+          if (typeof s.checkText === `string`) fresh.scenarios[id].checkText = s.checkText;
+          if (s.checkedIds && typeof s.checkedIds === `object`) fresh.scenarios[id].checkedIds = s.checkedIds;
+          if (s.sim && typeof s.sim === `object`) {
+            fresh.scenarios[id].sim = Object.assign({}, fresh.scenarios[id].sim, s.sim);
+          }
+        });
+      }
+      if (saved.safety && typeof saved.safety === `object`) {
+        if (saved.safety.checkedIds && typeof saved.safety.checkedIds === `object`) {
+          fresh.safety.checkedIds = saved.safety.checkedIds;
+        }
+        if (typeof saved.safety.selectedMark === `number`) {
+          fresh.safety.selectedMark = saved.safety.selectedMark;
+        }
+        if (typeof saved.safety.reflectionNote === `string`) {
+          fresh.safety.reflectionNote = saved.safety.reflectionNote;
+        }
+      }
+      return fresh;
+    }
+
+    // =========================================================================
+    // 3. SQA QUALITY EVALUATOR & SIMULATOR VALIDATION
+    // =========================================================================
+    function findScenarioById(id) {
+      return MACHINE_SCENARIOS.find(function (s) { return s.id === id; })
+        || TOOL_SCENARIOS.find(function (s) { return s.id === id; })
+        || null;
+    }
+
+    function evaluateSimCorrect(id) {
+      const st = appState.scenarios[id];
+      if (!st || !st.sim) return { ok: false, issues: [`Complete the interactive setup.`] };
+      const p = st.sim;
+      const issues = [];
+
+      if (id === `machine_pillar`) {
+        if (p.bit !== `6mm`) issues.push(`Select the 6 mm twist drill bit (currently ${p.bit}).`);
+        if (Number(p.depthMm) !== 10) issues.push(`Set the depth stop to 10 mm (currently ${p.depthMm} mm).`);
+        if (!p.keyRemoved) issues.push(`Remove the chuck key before switching on.`);
+        if (!p.scrapUnder) issues.push(`Place sacrificial scrap wood under the workpiece.`);
+        if (!p.clamped) issues.push(`Clamp the workpiece securely to the drill bed.`);
+        if (!p.guardClosed) issues.push(`Close the safety guard.`);
+      } else if (id === `machine_lathe`) {
+        if (Number(p.restGapMm) < 2 || Number(p.restGapMm) > 4) issues.push(`Set tool rest clearance between 2 and 4 mm (currently ${p.restGapMm} mm).`);
+        if (p.speed !== `500`) issues.push(`Start square blanks at low speed (500 RPM).`);
+        if (!p.rotatedByHand) issues.push(`Rotate the blank by hand to test full clearance.`);
+        if (!p.tailstockLocked) issues.push(`Lock the tailstock and revolving centre firmly.`);
+        if (!p.visorOn) issues.push(`Confirm face visor and dust extraction are on.`);
+      } else if (id === `machine_mortise`) {
+        if (p.chiselSize !== `6mm`) issues.push(`Select the 6 mm hollow chisel (currently ${p.chiselSize}).`);
+        if (Number(p.depthMm) !== 20) issues.push(`Set the depth stop to 20 mm (currently ${p.depthMm} mm).`);
+        if (p.augerClearance !== `1-2mm`) issues.push(`Set auger-to-chisel clearance to 1–2 mm so it does not bind or overheat.`);
+        if (!p.cramped) issues.push(`Cramp the workpiece tightly against the fence.`);
+        if (!p.guardClosed) issues.push(`Close the safety guard.`);
+      } else if (id === `machine_cordless`) {
+        if (p.battery !== `charged`) issues.push(`Ensure the battery is fully charged.`);
+        if (p.direction !== `forward`) issues.push(`Set rotation direction to forward (clockwise).`);
+        if (Number(p.torque) < 6 || Number(p.torque) > 12) issues.push(`Set torque to a controlled mid-range (6–12) rather than max.`);
+        if (!p.bitTight) issues.push(`Centre and tighten the bit securely in the chuck.`);
+        if (!p.clamped) issues.push(`Clamp the workpiece before drilling/driving.`);
+      } else if (id === `machine_jigsaw`) {
+        if (!p.cableOk) issues.push(`Inspect cable, casing, and plug for damage.`);
+        if (p.bladeType !== `wood`) issues.push(`Fit an undamaged fine wood-cutting blade.`);
+        if (!p.bladeLocked) issues.push(`Engage and check the blade lock.`);
+        if (!p.extractionOn) issues.push(`Connect the dust extraction port.`);
+        if (!p.clamped) issues.push(`Clamp workpiece with waste overhanging clear of the bench.`);
+      } else if (id === `machine_sander`) {
+        if (!p.beltOk) issues.push(`Inspect the belt/disc for rips and tracking.`);
+        if (!p.tableLocked) issues.push(`Check the table is locked tight and close to the abrasive.`);
+        if (!p.guardSet) issues.push(`Check safety guards are in place.`);
+        if (!p.extractionOn) issues.push(`Confirm dust extraction is switched on.`);
+      } else if (id === `tool_chisel`) {
+        if (Number(p.angleDeg) < 28 || Number(p.angleDeg) > 32) issues.push(`Hone the bevel at 30° (currently ${p.angleDeg}°).`);
+        if (!p.oilApplied) issues.push(`Apply honing oil to the oilstone.`);
+        if (!p.honedBevel) issues.push(`Hone the bevel until a fine burr/wire edge forms.`);
+        if (!p.flattenedBack) issues.push(`Lay the back completely flat (0°) to remove the burr.`);
+        if (!p.testedScrap) issues.push(`Test the sharpened chisel on scrap timber.`);
+      } else if (id === `tool_plane`) {
+        if (Number(p.capSetbackMm) < 1.0 || Number(p.capSetbackMm) > 2.0) issues.push(`Set cap iron 1.0–2.0 mm back from cutting edge (currently ${p.capSetbackMm} mm).`);
+        if (Number(p.depthMm) < 0.1 || Number(p.depthMm) > 0.3) issues.push(`Set blade projection finely between 0.1 and 0.3 mm for thin curls (currently ${p.depthMm} mm).`);
+        if (Number(p.lateralDeg) !== 0) issues.push(`Centre the lateral adjustment lever to 0° so the blade sits parallel to the sole.`);
+        if (!p.testedScrap) issues.push(`Test the plane on scrap wood along the grain.`);
+      } else if (id === `tool_gauge`) {
+        if (Number(p.spurGapMm) !== 6) issues.push(`Set distance between spurs to 6 mm (currently ${p.spurGapMm} mm).`);
+        if (Number(p.stockDistMm) !== 6) issues.push(`Set stock-to-inner-spur distance to 6 mm (currently ${p.stockDistMm} mm).`);
+        if (!p.thumbscrewLocked) issues.push(`Tighten the thumbscrew firmly.`);
+        if (!p.scribedBothSides) issues.push(`Scribe lightly from both face sides to verify centring.`);
+      } else if (id === `tool_coping`) {
+        if (p.teethDirection !== `handle`) issues.push(`Flip the blade so teeth point towards the handle (cuts on pull stroke).`);
+        if (!p.pinsAligned) issues.push(`Align locating pins squarely with the frame.`);
+        if (!p.tensioned) issues.push(`Turn the handle clockwise to tension the blade firmly.`);
+        if (!p.testedScrap) issues.push(`Test a curved cut on scrap wood.`);
+      } else if (id === `tool_plough`) {
+        if (Number(p.fenceMm) !== 10) issues.push(`Set the fence/guide to 10 mm using a steel rule (currently ${p.fenceMm} mm).`);
+        if (Number(p.depthMm) !== 6) issues.push(`Set the depth stop to 6 mm (currently ${p.depthMm} mm).`);
+        if (!p.knobsLocked) issues.push(`Tighten all fence and depth stop locking knobs.`);
+        if (!p.testedScrap) issues.push(`Test on scrap wood working from front to back.`);
+      }
+
+      return { ok: issues.length === 0, issues: issues };
+    }
+
+    function countMatches(text, keywords) {
+      const lower = (text || ``).toLowerCase();
+      let hits = 0;
+      keywords.forEach(function (kw) {
+        if (lower.indexOf(kw.toLowerCase()) !== -1) hits += 1;
+      });
+      return hits;
+    }
+
+    function evaluateEntryQuality(sc) {
+      const st = appState.scenarios[sc.id];
+      const feedback = [];
+      let scorePoints = 0;
+
+      const proc = (st.procedureText || ``).trim();
+      const procWords = proc.split(/\s+/).filter(Boolean).length;
+      if (procWords < 4) {
+        feedback.push(`Procedure box: Describe how you used the tool/machine (e.g. "${sc.defaultProcedure}"). Simply naming a tool scores 0 marks.`);
+      } else {
+        scorePoints += 1;
+      }
+
+      if (sc.category === `machine`) {
+        const before = (st.beforeText || ``).trim();
+        const after = (st.afterText || ``).trim();
+        const beforeHits = countMatches(before, sc.beforeKeywords);
+        const afterHits = countMatches(after, sc.afterKeywords);
+
+        if (before.length < 30 || beforeHits < 2) {
+          feedback.push(`"Before using, I checked…": Include at least 2–3 machine-specific checks (such as ${sc.beforeKeywords.slice(0, 4).join(`, `)}), not generic statements.`);
+        } else {
+          scorePoints += 1;
+        }
+        if (after.length < 25 || afterHits < 2) {
+          feedback.push(`"After using, I checked…": Detail isolating power, waiting for stop, cleaning/brushing dust, and checking parts (${sc.afterKeywords.slice(0, 4).join(`, `)}).`);
+        } else {
+          scorePoints += 1;
+        }
+      } else {
+        const fix = (st.fixText || ``).trim();
+        const chk = (st.checkText || ``).trim();
+        const fixHits = countMatches(fix, sc.fixKeywords);
+        const chkHits = countMatches(chk, sc.checkKeywords);
+
+        if (fix.length < 30 || fixHits < 2) {
+          feedback.push(`"What I did to fix it…": Explain reporting to your assessor and the exact steps/sizes used (e.g. ${sc.fixKeywords.slice(0, 4).join(`, `)}).`);
+        } else {
+          scorePoints += 1;
+        }
+        if (chk.length < 25 || chkHits < 2) {
+          feedback.push(`"What I checked…": Include verifying tightness/sharpness, assessor sign-off, and testing on scrap timber.`);
+        } else {
+          scorePoints += 1;
+        }
+      }
+
+      const simEval = evaluateSimCorrect(sc.id);
+      const isReady = scorePoints === 3 && simEval.ok;
+      const inProgress = proc.length > 0 || Object.keys(st.checkedIds || {}).some(function (k) { return st.checkedIds[k]; });
+
+      return {
+        isReady: isReady,
+        inProgress: inProgress,
+        textReady: scorePoints === 3,
+        simOk: simEval.ok,
+        simIssues: simEval.issues,
+        feedback: feedback
+      };
+    }
+
+    function getSelectedMachineScenarios() {
+      const selected = MACHINE_SCENARIOS.filter(function (sc) {
+        return appState.scenarios[sc.id] && appState.scenarios[sc.id].includeInLogBook;
+      });
+      return selected.slice(0, 5);
+    }
+
+    function computeSummaryMarks() {
+      const selectedMachines = getSelectedMachineScenarios();
+      let machineMarks = 0;
+      selectedMachines.forEach(function (sc) {
+        if (evaluateEntryQuality(sc).textReady) machineMarks += 1;
+      });
+
+      let toolMarks = 0;
+      let honingReady = false;
+      TOOL_SCENARIOS.forEach(function (sc) {
+        const q = evaluateEntryQuality(sc);
+        if (q.textReady) {
+          toolMarks += 1;
+          if (sc.mandatory) honingReady = true;
+        }
+      });
+
+      const safetyMark = Number(appState.safety.selectedMark || 0);
+      return {
+        machineMarks: Math.min(5, machineMarks),
+        toolMarks: Math.min(5, toolMarks),
+        honingReady: honingReady,
+        safetyMark: safetyMark,
+        total: Math.min(5, machineMarks) + Math.min(5, toolMarks) + safetyMark
+      };
+    }
+
+    // =========================================================================
+    // 4. INTERACTIVE SVG SCHEMATICS
+    // =========================================================================
+    function renderSimulatorSvg(sc) {
+      const st = appState.scenarios[sc.id];
+      const p = st.sim;
+
+      if (sc.id === `machine_pillar`) {
+        const bitW = p.bit === `4mm` ? 4 : (p.bit === `6mm` ? 7 : 11);
+        const depthY = 122 + (Number(p.depthMm) * 1.4);
+        const guardColor = p.guardClosed ? `var(--positive)` : `var(--error)`;
+        const clampColor = p.clamped ? `var(--positive)` : `var(--error)`;
+        return `
+          <svg viewBox="0 0 560 270" role="img" aria-label="Interactive pillar drill schematic">
+            <rect x="0" y="0" width="560" height="270" fill="var(--surface-container-low)"/>
+            <!-- Base and Column -->
+            <rect x="65" y="238" width="210" height="16" fill="var(--on-surface)" />
+            <rect x="92" y="24" width="24" height="214" fill="var(--outline-variant)" stroke="var(--on-surface)" stroke-width="2"/>
+            <!-- Head -->
+            <rect x="78" y="22" width="198" height="62" fill="var(--background)" stroke="var(--on-surface)" stroke-width="2"/>
+            <text x="90" y="42" font-size="11" font-weight="700" fill="var(--on-surface)">PILLAR DRILL HEAD</text>
+            <!-- Handle -->
+            <line x1="255" y1="54" x2="296" y2="80" stroke="var(--on-surface)" stroke-width="4"/>
+            <circle cx="298" cy="82" r="7" fill="var(--primary)"/>
+            <text x="310" y="86" font-size="11" font-weight="700" fill="var(--on-surface)">FEED HANDLE</text>
+            <!-- Depth Stop Rod & Scale -->
+            <rect x="148" y="84" width="6" height="62" fill="var(--on-surface-variant)"/>
+            <rect x="140" y="${depthY - 12}" width="22" height="8" fill="var(--tertiary)"/>
+            <text x="15" y="${depthY - 5}" font-size="11" font-weight="700" fill="var(--tertiary)">DEPTH STOP: ${p.depthMm} mm</text>
+            <!-- Chuck & Bit -->
+            <rect x="210" y="84" width="26" height="28" fill="var(--on-surface-variant)" stroke="var(--on-surface)" stroke-width="2"/>
+            <rect x="${223 - bitW / 2}" y="112" width="${bitW}" height="52" fill="var(--on-surface)"/>
+            ${p.keyRemoved ? `` : `<rect x="238" y="92" width="28" height="6" fill="var(--error)"/><text x="270" y="98" font-size="11" font-weight="700" fill="var(--error)">CHUCK KEY STILL IN!</text>`}
+            <!-- Safety Guard -->
+            <rect x="192" y="${p.guardClosed ? 110 : 82}" width="62" height="${p.guardClosed ? 44 : 20}" fill="none" stroke="${guardColor}" stroke-width="3" stroke-dasharray="5 3"/>
+            <text x="262" y="130" font-size="11" font-weight="700" fill="${guardColor}">${p.guardClosed ? `GUARD CLOSED` : `GUARD OPEN`}</text>
+            <!-- Bed, Scrap, Workpiece, Clamp -->
+            <rect x="84" y="200" width="200" height="12" fill="var(--outline-variant)" stroke="var(--on-surface)" stroke-width="2"/>
+            ${p.scrapUnder ? `<rect x="165" y="188" width="108" height="12" fill="var(--primary-container)" stroke="var(--on-surface)" stroke-width="1.5"/><text x="280" y="198" font-size="10" font-weight="700" fill="var(--positive)">SCRAP WOOD</text>` : `<text x="280" y="198" font-size="10" font-weight="700" fill="var(--error)">NO SCRAP WOOD</text>`}
+            <rect x="175" y="${p.scrapUnder ? 166 : 178}" width="92" height="22" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="2"/>
+            <text x="182" y="${p.scrapUnder ? 181 : 193}" font-size="10" font-weight="700" fill="var(--on-surface)">RAIL WORKPIECE</text>
+            <!-- Blind hole depth preview -->
+            <rect x="${223 - bitW / 2}" y="${p.scrapUnder ? 166 : 178}" width="${bitW}" height="${Math.min(20, Number(p.depthMm))}" fill="var(--tertiary)"/>
+            <!-- Clamp indicator -->
+            <rect x="162" y="158" width="12" height="44" fill="${clampColor}"/>
+            <text x="280" y="168" font-size="11" font-weight="700" fill="${clampColor}">${p.clamped ? `CLAMPED SECURELY` : `UNCLAMPED (HAZARD)`}</text>
+            <!-- Right readout box -->
+            <rect x="385" y="18" width="160" height="96" fill="var(--background)" stroke="var(--outline)" stroke-width="2"/>
+            <text x="396" y="38" font-size="11" font-weight="700" fill="var(--on-surface)">LIVE SETUP CHECK</text>
+            <text x="396" y="58" font-size="11" fill="var(--on-surface)">Bit: ${p.bit} (Target 6 mm)</text>
+            <text x="396" y="76" font-size="11" fill="var(--on-surface)">Depth: ${p.depthMm} mm (Target 10)</text>
+            <text x="396" y="94" font-size="11" fill="var(--on-surface)">Key: ${p.keyRemoved ? `Removed` : `Still fitted`}</text>
+          </svg>
+        `;
+      }
+
+      if (sc.id === `machine_lathe`) {
+        const gapPx = Math.min(40, Number(p.restGapMm) * 3);
+        const gapOk = Number(p.restGapMm) >= 2 && Number(p.restGapMm) <= 4;
+        const gapColor = gapOk ? `var(--positive)` : `var(--error)`;
+        return `
+          <svg viewBox="0 0 560 260" role="img" aria-label="Interactive woodturning lathe schematic">
+            <rect x="0" y="0" width="560" height="260" fill="var(--surface-container-low)"/>
+            <!-- Lathe Bed -->
+            <rect x="30" y="190" width="500" height="22" fill="var(--outline-variant)" stroke="var(--on-surface)" stroke-width="2"/>
+            <!-- Headstock -->
+            <rect x="36" y="88" width="90" height="102" fill="var(--background)" stroke="var(--on-surface)" stroke-width="2"/>
+            <text x="46" y="108" font-size="11" font-weight="700" fill="var(--on-surface)">HEADSTOCK</text>
+            <text x="46" y="128" font-size="11" font-weight="700" fill="${p.speed === `500` ? `var(--positive)` : `var(--error)`}">SPEED: ${p.speed} RPM</text>
+            <!-- Fork / Spur Centre -->
+            <polygon points="126,128 148,136 126,144" fill="var(--primary)"/>
+            <text x="118" y="74" font-size="10" font-weight="700" fill="var(--on-surface)">FORK CENTRE</text>
+            <!-- Timber Blank (rotates on test) -->
+            <g transform="rotate(${latheSpinAngle % 360} 260 136)">
+              <rect x="148" y="114" width="224" height="44" fill="var(--primary-container)" stroke="var(--on-surface)" stroke-width="2"/>
+              <line x1="148" y1="136" x2="372" y2="136" stroke="var(--on-surface-variant)" stroke-dasharray="4 3"/>
+            </g>
+            <!-- Tailstock -->
+            <polygon points="396,128 372,136 396,144" fill="${p.tailstockLocked ? `var(--positive)` : `var(--error)`}"/>
+            <rect x="396" y="96" width="98" height="94" fill="var(--background)" stroke="var(--on-surface)" stroke-width="2"/>
+            <text x="406" y="116" font-size="11" font-weight="700" fill="var(--on-surface)">TAILSTOCK</text>
+            <text x="406" y="136" font-size="10" font-weight="700" fill="${p.tailstockLocked ? `var(--positive)` : `var(--error)`}">${p.tailstockLocked ? `LOCKED TIGHT` : `UNLOCKED`}</text>
+            <!-- Tool Rest (slides down/away based on gap) -->
+            <rect x="172" y="${162 + gapPx}" width="176" height="10" fill="var(--tertiary)" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <rect x="252" y="${172 + gapPx}" width="16" height="${Math.max(8, 28 - gapPx)}" fill="var(--on-surface)"/>
+            <text x="175" y="236" font-size="11" font-weight="700" fill="${gapColor}">TOOL REST GAP: ${p.restGapMm} mm (Target 2–3 mm) · ${p.rotatedByHand ? `HAND CLEARANCE CHECKED` : `NOT ROTATED BY HAND`}</text>
+          </svg>
+        `;
+      }
+
+      if (sc.id === `machine_mortise`) {
+        const depthPx = Number(p.depthMm) * 1.4;
+        const guardCol = p.guardClosed ? `var(--positive)` : `var(--error)`;
+        const crampCol = p.cramped ? `var(--positive)` : `var(--error)`;
+        const clearCol = p.augerClearance === `1-2mm` ? `var(--positive)` : `var(--error)`;
+        return `
+          <svg viewBox="0 0 560 260" role="img" aria-label="Interactive mortise machine schematic">
+            <rect x="0" y="0" width="560" height="260" fill="var(--surface-container-low)"/>
+            <!-- Column & Head -->
+            <rect x="70" y="220" width="240" height="18" fill="var(--on-surface)"/>
+            <rect x="86" y="28" width="28" height="192" fill="var(--outline-variant)" stroke="var(--on-surface)" stroke-width="2"/>
+            <rect x="92" y="34" width="136" height="58" fill="var(--background)" stroke="var(--on-surface)" stroke-width="2"/>
+            <text x="102" y="55" font-size="11" font-weight="700" fill="var(--on-surface)">MORTISE HEAD</text>
+            <!-- Feed Handle & Depth Stop -->
+            <line x1="228" y1="60" x2="280" y2="34" stroke="var(--on-surface)" stroke-width="4"/>
+            <rect x="132" y="92" width="6" height="54" fill="var(--on-surface-variant)"/>
+            <rect x="124" y="${108 + depthPx}" width="22" height="8" fill="var(--tertiary)"/>
+            <text x="14" y="138" font-size="11" font-weight="700" fill="var(--tertiary)">DEPTH: ${p.depthMm} mm</text>
+            <!-- Hollow Chisel & Auger -->
+            <rect x="190" y="92" width="16" height="48" fill="var(--on-surface-variant)" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <polygon points="194,140 202,140 198,${p.augerClearance === `0mm` ? 138 : (p.augerClearance === `1-2mm` ? 146 : 156)}" fill="${clearCol}"/>
+            <text x="220" y="114" font-size="10" font-weight="700" fill="${clearCol}">CHISEL: ${p.chiselSize} · AUGER: ${p.augerClearance}</text>
+            <!-- Guard -->
+            <rect x="176" y="${p.guardClosed ? 102 : 76}" width="44" height="38" fill="none" stroke="${guardCol}" stroke-width="2.5" stroke-dasharray="4 3"/>
+            <text x="230" y="134" font-size="10" font-weight="700" fill="${guardCol}">${p.guardClosed ? `GUARD CLOSED` : `GUARD OPEN`}</text>
+            <!-- Bed, Fence, Workpiece, Cramp -->
+            <rect x="114" y="198" width="210" height="22" fill="var(--outline-variant)" stroke="var(--on-surface)" stroke-width="2"/>
+            <rect x="150" y="162" width="12" height="36" fill="var(--on-surface)"/>
+            <rect x="162" y="162" width="110" height="36" fill="var(--primary-container)" stroke="var(--on-surface)" stroke-width="2"/>
+            <rect x="190" y="162" width="16" height="${Math.min(34, Number(p.depthMm))}" fill="var(--tertiary)"/>
+            <rect x="272" y="168" width="20" height="30" fill="${crampCol}"/>
+            <text x="302" y="186" font-size="11" font-weight="700" fill="${crampCol}">${p.cramped ? `CRAMP TIGHT` : `UNCRAMPED`}</text>
+            <!-- Hand Wheel -->
+            <circle cx="344" cy="209" r="14" fill="var(--background)" stroke="var(--on-surface)" stroke-width="2"/>
+            <text x="364" y="213" font-size="10" font-weight="700" fill="var(--on-surface)">FENCE WHEEL</text>
+          </svg>
+        `;
+      }
+
+      if (sc.id === `machine_cordless`) {
+        const batCol = p.battery === `charged` ? `var(--positive)` : `var(--error)`;
+        const dirCol = p.direction === `forward` ? `var(--positive)` : `var(--error)`;
+        const bitCol = p.bitTight ? `var(--positive)` : `var(--error)`;
+        return `
+          <svg viewBox="0 0 560 250" role="img" aria-label="Interactive cordless drill schematic">
+            <rect x="0" y="0" width="560" height="250" fill="var(--surface-container-low)"/>
+            <!-- Drill Body -->
+            <rect x="130" y="56" width="170" height="58" fill="var(--primary)" stroke="var(--on-surface)" stroke-width="2"/>
+            <rect x="175" y="114" width="38" height="72" fill="var(--primary)" stroke="var(--on-surface)" stroke-width="2"/>
+            <!-- Battery -->
+            <rect x="158" y="186" width="84" height="30" fill="${batCol}" stroke="var(--on-surface)" stroke-width="2"/>
+            <text x="166" y="205" font-size="10" font-weight="700" fill="var(--on-primary)">${p.battery === `charged` ? `BATTERY 100%` : `BATTERY LOW`}</text>
+            <!-- Torque Collar -->
+            <rect x="300" y="62" width="28" height="46" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="2"/>
+            <text x="292" y="48" font-size="10" font-weight="700" fill="var(--on-surface)">TORQUE: ${p.torque}</text>
+            <!-- Keyless Chuck & Bit -->
+            <rect x="328" y="66" width="38" height="38" fill="var(--on-surface-variant)" stroke="var(--on-surface)" stroke-width="2"/>
+            <rect x="366" y="81" width="66" height="8" fill="${bitCol}"/>
+            <text x="368" y="72" font-size="10" font-weight="700" fill="${bitCol}">${p.bitTight ? `BIT TIGHT` : `BIT LOOSE`}</text>
+            <!-- Direction Indicator -->
+            <rect x="180" y="74" width="80" height="20" fill="var(--background)"/>
+            <text x="186" y="88" font-size="10" font-weight="700" fill="${dirCol}">DIR: ${p.direction.toUpperCase()}</text>
+            <!-- Clamped timber -->
+            <rect x="448" y="48" width="44" height="164" fill="var(--primary-container)" stroke="var(--on-surface)" stroke-width="2"/>
+            <text x="310" y="160" font-size="11" font-weight="700" fill="${p.clamped ? `var(--positive)` : `var(--error)`}">${p.clamped ? `WORKPIECE CLAMPED` : `NOT CLAMPED`}</text>
+          </svg>
+        `;
+      }
+
+      if (sc.id === `machine_jigsaw`) {
+        const cabCol = p.cableOk ? `var(--positive)` : `var(--error)`;
+        const bldCol = (p.bladeType === `wood` && p.bladeLocked) ? `var(--positive)` : `var(--error)`;
+        const extCol = p.extractionOn ? `var(--positive)` : `var(--error)`;
+        return `
+          <svg viewBox="0 0 560 250" role="img" aria-label="Interactive jigsaw schematic">
+            <rect x="0" y="0" width="560" height="250" fill="var(--surface-container-low)"/>
+            <!-- Workbench & Overhanging Workpiece -->
+            <rect x="40" y="176" width="220" height="28" fill="var(--outline-variant)" stroke="var(--on-surface)" stroke-width="2"/>
+            <rect x="130" y="156" width="240" height="20" fill="var(--primary-container)" stroke="var(--on-surface)" stroke-width="2"/>
+            <text x="140" y="170" font-size="10" font-weight="700" fill="var(--on-surface)">${p.clamped ? `CLAMPED OVERHANG CLEAR` : `UNCLAMPED WORKPIECE`}</text>
+            <!-- Jigsaw Body -->
+            <path d="M210,136 L345,136 L345,86 L285,60 L225,60 L210,92 Z" fill="var(--primary)" stroke="var(--on-surface)" stroke-width="2"/>
+            <rect x="200" y="136" width="155" height="16" fill="var(--on-surface-variant)" stroke="var(--on-surface)" stroke-width="2"/>
+            <!-- Blade & Blade Lock -->
+            <rect x="330" y="122" width="14" height="14" fill="${bldCol}"/>
+            <rect x="335" y="152" width="4" height="44" fill="${bldCol}" transform="${p.bladeType === `bent` ? `rotate(12 337 152)` : ``}"/>
+            <text x="364" y="114" font-size="10" font-weight="700" fill="${bldCol}">BLADE: ${p.bladeType.toUpperCase()} · ${p.bladeLocked ? `LOCKED` : `UNLOCKED`}</text>
+            <!-- Extraction Port -->
+            <rect x="166" y="112" width="44" height="16" fill="${extCol}"/>
+            <text x="36" y="124" font-size="10" font-weight="700" fill="${extCol}">${p.extractionOn ? `EXTRACTION CONNECTED` : `NO EXTRACTION`}</text>
+            <!-- Cable & Plug -->
+            <path d="M210,82 Q130,66 90,94" fill="none" stroke="${cabCol}" stroke-width="4"/>
+            <text x="26" y="60" font-size="10" font-weight="700" fill="${cabCol}">${p.cableOk ? `CABLE & PLUG INSPECTED` : `CABLE UNCHECKED`}</text>
+          </svg>
+        `;
+      }
+
+      if (sc.id === `machine_sander`) {
+        const beltCol = p.beltOk ? `var(--positive)` : `var(--error)`;
+        const tblCol = p.tableLocked ? `var(--positive)` : `var(--error)`;
+        const grdCol = p.guardSet ? `var(--positive)` : `var(--error)`;
+        return `
+          <svg viewBox="0 0 560 250" role="img" aria-label="Interactive belt and disc sander schematic">
+            <rect x="0" y="0" width="560" height="250" fill="var(--surface-container-low)"/>
+            <!-- Sander Base & Belt Arm -->
+            <rect x="80" y="182" width="260" height="36" fill="var(--on-surface)"/>
+            <rect x="120" y="72" width="210" height="66" fill="var(--background)" stroke="${beltCol}" stroke-width="4"/>
+            <circle cx="120" cy="105" r="33" fill="var(--surface-container)" stroke="${beltCol}" stroke-width="3"/>
+            <circle cx="330" cy="105" r="33" fill="var(--surface-container)" stroke="${beltCol}" stroke-width="3"/>
+            <text x="155" y="110" font-size="11" font-weight="700" fill="${beltCol}">${p.beltOk ? `BELT INTACT & TRACKED` : `BELT NOT CHECKED`}</text>
+            <!-- Guard & Table -->
+            <rect x="305" y="54" width="60" height="24" fill="none" stroke="${grdCol}" stroke-width="3"/>
+            <text x="372" y="70" font-size="10" font-weight="700" fill="${grdCol}">${p.guardSet ? `GUARD SET` : `GUARD UNCHECKED`}</text>
+            <rect x="310" y="142" width="90" height="12" fill="${tblCol}"/>
+            <text x="310" y="170" font-size="10" font-weight="700" fill="${tblCol}">${p.tableLocked ? `TABLE TIGHT (90°)` : `TABLE LOOSE`}</text>
+            <text x="80" y="238" font-size="11" font-weight="700" fill="${p.extractionOn ? `var(--positive)` : `var(--error)`}">${p.extractionOn ? `DUST EXTRACTION ON` : `DUST EXTRACTION OFF`}</text>
+          </svg>
+        `;
+      }
+
+      if (sc.id === `tool_chisel`) {
+        const angleOk = Number(p.angleDeg) >= 28 && Number(p.angleDeg) <= 32;
+        const angleCol = angleOk ? `var(--positive)` : `var(--error)`;
+        return `
+          <svg viewBox="0 0 560 250" role="img" aria-label="Interactive chisel honing angle simulator">
+            <rect x="0" y="0" width="560" height="250" fill="var(--surface-container-low)"/>
+            <!-- Oilstone -->
+            <rect x="70" y="182" width="280" height="28" fill="var(--on-surface-variant)" stroke="var(--on-surface)" stroke-width="2"/>
+            ${p.oilApplied ? `<rect x="74" y="176" width="272" height="6" fill="var(--tertiary)"/>` : ``}
+            <text x="76" y="228" font-size="11" font-weight="700" fill="${p.oilApplied ? `var(--positive)` : `var(--error)`}">${p.oilApplied ? `OILSTONE LUBRICATED` : `DRY OILSTONE (APPLY OIL)`}</text>
+            <!-- Target 30 deg wedge guide -->
+            <line x1="210" y1="176" x2="335" y2="104" stroke="var(--positive)" stroke-width="1.5" stroke-dasharray="5 3"/>
+            <text x="340" y="106" font-size="10" font-weight="700" fill="var(--positive)">30° TARGET LINE</text>
+            <!-- Tilted Chisel -->
+            <g transform="rotate(-${p.angleDeg} 210 176)">
+              <rect x="210" y="160" width="140" height="16" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="2"/>
+              <rect x="350" y="156" width="85" height="24" fill="var(--primary)" stroke="var(--on-surface)" stroke-width="2"/>
+            </g>
+            <text x="48" y="64" font-size="14" font-weight="800" fill="${angleCol}">HONING ANGLE: ${p.angleDeg}°</text>
+            <text x="48" y="84" font-size="11" fill="var(--on-surface)">Target: 30° secondary micro-bevel</text>
+            <!-- Status badges -->
+            <rect x="385" y="140" width="155" height="72" fill="var(--background)" stroke="var(--outline)" stroke-width="2"/>
+            <text x="395" y="160" font-size="10" font-weight="700" fill="${p.honedBevel ? `var(--positive)` : `var(--error)`}">${p.honedBevel ? `✓ WIRE BURR RAISED` : `○ HONE BEVEL`}</text>
+            <text x="395" y="180" font-size="10" font-weight="700" fill="${p.flattenedBack ? `var(--positive)` : `var(--error)`}">${p.flattenedBack ? `✓ BACK FLATTENED (0°)` : `○ REMOVE BURR`}</text>
+            <text x="395" y="200" font-size="10" font-weight="700" fill="${p.testedScrap ? `var(--positive)` : `var(--error)`}">${p.testedScrap ? `✓ TESTED ON SCRAP` : `○ TEST ON SCRAP`}</text>
+          </svg>
+        `;
+      }
+
+      if (sc.id === `tool_plane`) {
+        const capOk = Number(p.capSetbackMm) >= 1.0 && Number(p.capSetbackMm) <= 2.0;
+        const depthOk = Number(p.depthMm) >= 0.1 && Number(p.depthMm) <= 0.3;
+        const latOk = Number(p.lateralDeg) === 0;
+        const depthPx = Number(p.depthMm) * 14;
+        const capShift = Number(p.capSetbackMm) * 8;
+        const cutStatus = !latOk ? `SKEWED EDGE (GOUGING)` : (Number(p.depthMm) === 0 ? `NO CUT (BLADE RETRACTED)` : (depthOk && capOk ? `THIN CONTINUOUS CURLS` : `CHATTER / TEAR-OUT`));
+        const cutCol = (capOk && depthOk && latOk) ? `var(--positive)` : `var(--error)`;
+        return `
+          <svg viewBox="0 0 560 250" role="img" aria-label="Interactive smoothing plane cross-section simulator">
+            <rect x="0" y="0" width="560" height="250" fill="var(--surface-container-low)"/>
+            <!-- Timber surface -->
+            <rect x="40" y="190" width="480" height="32" fill="var(--primary-container)" stroke="var(--on-surface)" stroke-width="2"/>
+            <!-- Plane Sole & Body -->
+            <path d="M120,190 L248,190 L256,160 L282,160 L272,190 L430,190 L430,170 L120,170 Z" fill="var(--on-surface)"/>
+            <!-- Handle & Knob -->
+            <rect x="136" y="128" width="24" height="42" fill="var(--primary)"/>
+            <rect x="382" y="136" width="22" height="34" fill="var(--primary)"/>
+            <!-- Plane Iron & Cap Iron -->
+            <g transform="rotate(-45 262 190)">
+              <rect x="258" y="${105 + depthPx}" width="10" height="90" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"/>
+              <rect x="249" y="${105 + depthPx - capShift}" width="9" height="72" fill="var(--tertiary)"/>
+            </g>
+            <!-- Readout -->
+            <text x="44" y="42" font-size="13" font-weight="800" fill="${cutCol}">CUT RESULT: ${cutStatus}</text>
+            <text x="44" y="64" font-size="11" fill="${capOk ? `var(--positive)` : `var(--error)`}">Cap iron setback: ${p.capSetbackMm} mm (Target 1–2 mm)</text>
+            <text x="44" y="82" font-size="11" fill="${depthOk ? `var(--positive)` : `var(--error)`}">Blade projection: ${p.depthMm} mm (Target 0.1–0.3 mm)</text>
+            <text x="44" y="100" font-size="11" fill="${latOk ? `var(--positive)` : `var(--error)`}">Lateral tilt: ${p.lateralDeg}° (Target 0° parallel)</text>
+          </svg>
+        `;
+      }
+
+      if (sc.id === `tool_gauge`) {
+        const gapOk = Number(p.spurGapMm) === 6;
+        const stockOk = Number(p.stockDistMm) === 6;
+        const x1 = 150 + Number(p.stockDistMm) * 9;
+        const x2 = x1 + Number(p.spurGapMm) * 9;
+        return `
+          <svg viewBox="0 0 560 250" role="img" aria-label="Interactive mortise gauge and steel rule simulator">
+            <rect x="0" y="0" width="560" height="250" fill="var(--surface-container-low)"/>
+            <!-- Mortise Gauge Stock & Stem -->
+            <rect x="114" y="46" width="36" height="96" fill="var(--primary)" stroke="var(--on-surface)" stroke-width="2"/>
+            <rect x="150" y="80" width="250" height="28" fill="var(--primary-container)" stroke="var(--on-surface)" stroke-width="2"/>
+            <circle cx="132" cy="64" r="7" fill="${p.thumbscrewLocked ? `var(--positive)` : `var(--error)`}"/>
+            <!-- Spurs -->
+            <polygon points="${x1 - 3},108 ${x1 + 3},108 ${x1},122" fill="${stockOk ? `var(--positive)` : `var(--error)`}"/>
+            <polygon points="${x2 - 3},108 ${x2 + 3},108 ${x2},122" fill="${gapOk ? `var(--positive)` : `var(--error)`}"/>
+            <!-- Steel Rule -->
+            <rect x="150" y="128" width="220" height="20" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <text x="154" y="142" font-size="10" font-weight="700" fill="var(--on-surface)">0    6    12    18 mm STEEL RULE</text>
+            <!-- Timber Verification End View (18mm wide = 162px scaled) -->
+            <rect x="150" y="176" width="162" height="42" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="2"/>
+            <line x1="${150 + Number(p.stockDistMm) * 9}" y1="176" x2="${150 + Number(p.stockDistMm) * 9}" y2="218" stroke="var(--tertiary)" stroke-width="2"/>
+            <line x1="${150 + (Number(p.stockDistMm) + Number(p.spurGapMm)) * 9}" y1="176" x2="${150 + (Number(p.stockDistMm) + Number(p.spurGapMm)) * 9}" y2="218" stroke="var(--tertiary)" stroke-width="2"/>
+            ${p.scribedBothSides ? `
+              <line x1="${312 - Number(p.stockDistMm) * 9}" y1="176" x2="${312 - Number(p.stockDistMm) * 9}" y2="218" stroke="var(--positive)" stroke-width="2" stroke-dasharray="4 2"/>
+              <line x1="${312 - (Number(p.stockDistMm) + Number(p.spurGapMm)) * 9}" y1="176" x2="${312 - (Number(p.stockDistMm) + Number(p.spurGapMm)) * 9}" y2="218" stroke="var(--positive)" stroke-width="2" stroke-dasharray="4 2"/>
+            ` : ``}
+            <text x="330" y="194" font-size="11" font-weight="700" fill="${gapOk && stockOk ? `var(--positive)` : `var(--error)`}">Stock to spur: ${p.stockDistMm} mm · Spur gap: ${p.spurGapMm} mm</text>
+            <text x="330" y="214" font-size="11" fill="var(--on-surface)">${p.scribedBothSides ? ((gapOk && stockOk) ? `Lines overlap cleanly (6 | 6 | 6 mm)` : `Lines DO NOT match from both sides!`) : `Click "Scribe from both sides" to test centring`}</text>
+          </svg>
+        `;
+      }
+
+      if (sc.id === `tool_coping`) {
+        const dirOk = p.teethDirection === `handle`;
+        const col = (dirOk && p.tensioned && p.pinsAligned) ? `var(--positive)` : `var(--error)`;
+        return `
+          <svg viewBox="0 0 560 250" role="img" aria-label="Interactive coping saw orientation simulator">
+            <rect x="0" y="0" width="560" height="250" fill="var(--surface-container-low)"/>
+            <!-- Coping Saw Frame -->
+            <path d="M135,148 L135,70 L395,70 L395,148" fill="none" stroke="var(--on-surface)" stroke-width="8"/>
+            <rect x="40" y="138" width="95" height="20" fill="var(--primary)" stroke="var(--on-surface)" stroke-width="2"/>
+            <!-- Blade -->
+            <line x1="135" y1="148" x2="395" y2="${p.tensioned ? 148 : 160}" stroke="${col}" stroke-width="3"/>
+            <!-- Zoomed Teeth Circle -->
+            <circle cx="265" cy="192" r="42" fill="var(--background)" stroke="var(--outline)" stroke-width="2"/>
+            <text x="200" y="244" font-size="10" font-weight="700" fill="${dirOk ? `var(--positive)` : `var(--error)`}">
+              ${dirOk ? `TEETH POINT TOWARDS HANDLE (PULL STROKE)` : `TEETH POINT AWAY FROM HANDLE (WRONG)`}
+            </text>
+            ${dirOk
+              ? `<polygon points="240,192 254,182 254,192 268,182 268,192 282,182 282,192" fill="var(--positive)"/>`
+              : `<polygon points="240,182 254,192 240,192 268,182 282,192 268,192" fill="var(--error)"/>`}
+            <text x="160" y="48" font-size="11" font-weight="700" fill="${col}">
+              Pins: ${p.pinsAligned ? `Aligned` : `Twisted`} · Tension: ${p.tensioned ? `Taut` : `Slack`}
+            </text>
+          </svg>
+        `;
+      }
+
+      // tool_plough
+      const fOk = Number(p.fenceMm) === 10;
+      const dOk = Number(p.depthMm) === 6;
+      const grooveX = 180 + Number(p.fenceMm) * 6;
+      const grooveH = Number(p.depthMm) * 4;
+      return `
+        <svg viewBox="0 0 560 250" role="img" aria-label="Interactive plough plane setup simulator">
+          <rect x="0" y="0" width="560" height="250" fill="var(--surface-container-low)"/>
+          <!-- Timber cross-section -->
+          <rect x="180" y="154" width="220" height="58" fill="var(--primary-container)" stroke="var(--on-surface)" stroke-width="2"/>
+          <!-- Groove preview -->
+          <rect x="${grooveX}" y="154" width="36" height="${grooveH}" fill="var(--background)" stroke="${(fOk && dOk) ? `var(--positive)` : `var(--error)`}" stroke-width="2"/>
+          <!-- Plough Plane Body, Fence, Depth Stop -->
+          <rect x="${grooveX - 4}" y="94" width="44" height="60" fill="var(--on-surface)"/>
+          <rect x="172" y="138" width="12" height="50" fill="${fOk ? `var(--positive)` : `var(--error)`}"/>
+          <rect x="${grooveX + 42}" y="${154 - grooveH}" width="14" height="${grooveH + 14}" fill="${dOk ? `var(--positive)` : `var(--error)`}"/>
+          <text x="30" y="56" font-size="12" font-weight="800" fill="${fOk ? `var(--positive)` : `var(--error)`}">FENCE / GUIDE: ${p.fenceMm} mm (Target 10 mm)</text>
+          <text x="30" y="76" font-size="12" font-weight="800" fill="${dOk ? `var(--positive)` : `var(--error)`}">DEPTH STOP: ${p.depthMm} mm (Target 6 mm)</text>
+          <text x="30" y="96" font-size="11" font-weight="700" fill="${p.knobsLocked ? `var(--positive)` : `var(--error)`}">${p.knobsLocked ? `ALL LOCKING KNOBS TIGHT` : `KNOBS UNLOCKED`}</text>
+        </svg>
+      `;
+    }
+
+    function renderSimulatorControls(sc) {
+      const p = appState.scenarios[sc.id].sim;
+      if (sc.id === `machine_pillar`) {
+        return `
+          <div class="control-box">
+            <label style="font-weight:700;">1. Select Twist Drill Bit</label>
+            <div class="segmented-row">
+              ${[`4mm`, `6mm`, `10mm`].map(function (b) {
+                return `<button type="button" class="seg-btn ${p.bit === b ? `is-selected` : ``}" onclick="setSimParam('${sc.id}','bit','${b}')">${b}</button>`;
+              }).join(``)}
+            </div>
+          </div>
+          <div class="control-box">
+            <label for="sim-depth-pillar" style="font-weight:700;">2. Depth Stop Setting (mm)</label>
+            <div class="slider-row">
+              <input type="range" id="sim-depth-pillar" min="4" max="24" step="1" value="${p.depthMm}" oninput="setSimParam('${sc.id}','depthMm',Number(this.value))">
+              <span class="slider-val">${p.depthMm} mm</span>
+            </div>
+          </div>
+          <div class="control-box">
+            <span style="font-weight:700;">3. Pre-start Safety Actions</span>
+            <div class="segmented-row">
+              <button type="button" class="seg-btn ${p.keyRemoved ? `is-selected` : ``}" onclick="toggleSimParam('${sc.id}','keyRemoved')">${p.keyRemoved ? `✓ ` : ``}Remove Chuck Key</button>
+              <button type="button" class="seg-btn ${p.scrapUnder ? `is-selected` : ``}" onclick="toggleSimParam('${sc.id}','scrapUnder')">${p.scrapUnder ? `✓ ` : ``}Scrap Wood Under</button>
+              <button type="button" class="seg-btn ${p.clamped ? `is-selected` : ``}" onclick="toggleSimParam('${sc.id}','clamped')">${p.clamped ? `✓ ` : ``}Clamp Workpiece</button>
+              <button type="button" class="seg-btn ${p.guardClosed ? `is-selected` : ``}" onclick="toggleSimParam('${sc.id}','guardClosed')">${p.guardClosed ? `✓ ` : ``}Close Guard</button>
+            </div>
+          </div>
+        `;
+      }
+      if (sc.id === `machine_lathe`) {
+        return `
+          <div class="control-box">
+            <label for="sim-gap-lathe" style="font-weight:700;">1. Tool Rest Clearance (mm)</label>
+            <div class="slider-row">
+              <input type="range" id="sim-gap-lathe" min="0" max="12" step="1" value="${p.restGapMm}" oninput="setSimParam('${sc.id}','restGapMm',Number(this.value))">
+              <span class="slider-val">${p.restGapMm} mm</span>
+            </div>
+          </div>
+          <div class="control-box">
+            <label style="font-weight:700;">2. Starting Speed Control</label>
+            <div class="segmented-row">
+              ${[`500`, `1200`, `2400`].map(function (spd) {
+                return `<button type="button" class="seg-btn ${p.speed === spd ? `is-selected` : ``}" onclick="setSimParam('${sc.id}','speed','${spd}')">${spd} RPM</button>`;
+              }).join(``)}
+            </div>
+          </div>
+          <div class="control-box">
+            <span style="font-weight:700;">3. Mandatory Clearance &amp; Locking Checks</span>
+            <div class="segmented-row">
+              <button type="button" class="seg-btn ${p.tailstockLocked ? `is-selected` : ``}" onclick="toggleSimParam('${sc.id}','tailstockLocked')">${p.tailstockLocked ? `✓ ` : ``}Lock Tailstock</button>
+              <button type="button" class="seg-btn ${p.rotatedByHand ? `is-selected` : ``}" onclick="spinLatheBlank('${sc.id}')">${p.rotatedByHand ? `✓ ` : ``}Rotate by Hand</button>
+              <button type="button" class="seg-btn ${p.visorOn ? `is-selected` : ``}" onclick="toggleSimParam('${sc.id}','visorOn')">${p.visorOn ? `✓ ` : ``}Visor &amp; Extraction</button>
+            </div>
+          </div>
+        `;
+      }
+      if (sc.id === `machine_mortise`) {
+        return `
+          <div class="control-box">
+            <label style="font-weight:700;">1. Hollow Chisel Width</label>
+            <div class="segmented-row">
+              ${[`6mm`, `8mm`, `10mm`].map(function (c) {
+                return `<button type="button" class="seg-btn ${p.chiselSize === c ? `is-selected` : ``}" onclick="setSimParam('${sc.id}','chiselSize','${c}')">${c}</button>`;
+              }).join(``)}
+            </div>
+          </div>
+          <div class="control-box">
+            <label for="sim-depth-mortise" style="font-weight:700;">2. Stub Mortise Depth Stop (mm)</label>
+            <div class="slider-row">
+              <input type="range" id="sim-depth-mortise" min="8" max="32" step="1" value="${p.depthMm}" oninput="setSimParam('${sc.id}','depthMm',Number(this.value))">
+              <span class="slider-val">${p.depthMm} mm</span>
+            </div>
+          </div>
+          <div class="control-box">
+            <label style="font-weight:700;">3. Auger-to-Chisel Clearance &amp; Clamping</label>
+            <div class="segmented-row">
+              ${[`0mm`, `1-2mm`, `6mm`].map(function (cl) {
+                return `<button type="button" class="seg-btn ${p.augerClearance === cl ? `is-selected` : ``}" onclick="setSimParam('${sc.id}','augerClearance','${cl}')">Auger: ${cl}</button>`;
+              }).join(``)}
+              <button type="button" class="seg-btn ${p.cramped ? `is-selected` : ``}" onclick="toggleSimParam('${sc.id}','cramped')">${p.cramped ? `✓ ` : ``}Cramp Tight</button>
+              <button type="button" class="seg-btn ${p.guardClosed ? `is-selected` : ``}" onclick="toggleSimParam('${sc.id}','guardClosed')">${p.guardClosed ? `✓ ` : ``}Close Guard</button>
+            </div>
+          </div>
+        `;
+      }
+      if (sc.id === `machine_cordless`) {
+        return `
+          <div class="control-box">
+            <label style="font-weight:700;">1. Battery &amp; Rotation Direction</label>
+            <div class="segmented-row">
+              <button type="button" class="seg-btn ${p.battery === `charged` ? `is-selected` : ``}" onclick="setSimParam('${sc.id}','battery','${p.battery === `charged` ? `low` : `charged`}')">Battery: ${p.battery === `charged` ? `Charged` : `Low`}</button>
+              ${[`forward`, `reverse`, `locked`].map(function (d) {
+                return `<button type="button" class="seg-btn ${p.direction === d ? `is-selected` : ``}" onclick="setSimParam('${sc.id}','direction','${d}')">${d}</button>`;
+              }).join(``)}
+            </div>
+          </div>
+          <div class="control-box">
+            <label for="sim-torque-cd" style="font-weight:700;">2. Torque Clutch Setting (1–16)</label>
+            <div class="slider-row">
+              <input type="range" id="sim-torque-cd" min="1" max="16" step="1" value="${p.torque}" oninput="setSimParam('${sc.id}','torque',Number(this.value))">
+              <span class="slider-val">${p.torque}</span>
+            </div>
+          </div>
+          <div class="control-box">
+            <span style="font-weight:700;">3. Chuck &amp; Workpiece</span>
+            <div class="segmented-row">
+              <button type="button" class="seg-btn ${p.bitTight ? `is-selected` : ``}" onclick="toggleSimParam('${sc.id}','bitTight')">${p.bitTight ? `✓ ` : ``}Tighten Bit in Chuck</button>
+              <button type="button" class="seg-btn ${p.clamped ? `is-selected` : ``}" onclick="toggleSimParam('${sc.id}','clamped')">${p.clamped ? `✓ ` : ``}Clamp Workpiece</button>
+            </div>
+          </div>
+        `;
+      }
+      if (sc.id === `machine_jigsaw`) {
+        return `
+          <div class="control-box">
+            <label style="font-weight:700;">1. Blade Selection</label>
+            <div class="segmented-row">
+              <button type="button" class="seg-btn ${p.bladeType === `bent` ? `is-selected` : ``}" onclick="setSimParam('${sc.id}','bladeType','bent')">Old Bent Blade</button>
+              <button type="button" class="seg-btn ${p.bladeType === `metal` ? `is-selected` : ``}" onclick="setSimParam('${sc.id}','bladeType','metal')">Metal Blade</button>
+              <button type="button" class="seg-btn ${p.bladeType === `wood` ? `is-selected` : ``}" onclick="setSimParam('${sc.id}','bladeType','wood')">Fine Wood Blade</button>
+            </div>
+          </div>
+          <div class="control-box">
+            <span style="font-weight:700;">2. Pre-Use Safety Checks</span>
+            <div class="segmented-row">
+              <button type="button" class="seg-btn ${p.cableOk ? `is-selected` : ``}" onclick="toggleSimParam('${sc.id}','cableOk')">${p.cableOk ? `✓ ` : ``}Inspect Cable &amp; Plug</button>
+              <button type="button" class="seg-btn ${p.bladeLocked ? `is-selected` : ``}" onclick="toggleSimParam('${sc.id}','bladeLocked')">${p.bladeLocked ? `✓ ` : ``}Lock Blade</button>
+              <button type="button" class="seg-btn ${p.extractionOn ? `is-selected` : ``}" onclick="toggleSimParam('${sc.id}','extractionOn')">${p.extractionOn ? `✓ ` : ``}Attach Extraction</button>
+              <button type="button" class="seg-btn ${p.clamped ? `is-selected` : ``}" onclick="toggleSimParam('${sc.id}','clamped')">${p.clamped ? `✓ ` : ``}Clamp Overhang</button>
+            </div>
+          </div>
+        `;
+      }
+      if (sc.id === `machine_sander`) {
+        return `
+          <div class="control-box">
+            <span style="font-weight:700;">Belt / Disc Pre-Use Setup</span>
+            <div class="segmented-row">
+              <button type="button" class="seg-btn ${p.beltOk ? `is-selected` : ``}" onclick="toggleSimParam('${sc.id}','beltOk')">${p.beltOk ? `✓ ` : ``}Inspect Belt for Rips</button>
+              <button type="button" class="seg-btn ${p.tableLocked ? `is-selected` : ``}" onclick="toggleSimParam('${sc.id}','tableLocked')">${p.tableLocked ? `✓ ` : ``}Lock Table at 90°</button>
+              <button type="button" class="seg-btn ${p.guardSet ? `is-selected` : ``}" onclick="toggleSimParam('${sc.id}','guardSet')">${p.guardSet ? `✓ ` : ``}Set Safety Guard</button>
+              <button type="button" class="seg-btn ${p.extractionOn ? `is-selected` : ``}" onclick="toggleSimParam('${sc.id}','extractionOn')">${p.extractionOn ? `✓ ` : ``}Extraction Running</button>
+            </div>
+          </div>
+        `;
+      }
+      if (sc.id === `tool_chisel`) {
+        return `
+          <div class="control-box">
+            <label for="sim-angle-chisel" style="font-weight:700;">1. Honing Angle on Oilstone (Degrees)</label>
+            <div class="slider-row">
+              <input type="range" id="sim-angle-chisel" min="15" max="45" step="1" value="${p.angleDeg}" oninput="setSimParam('${sc.id}','angleDeg',Number(this.value))">
+              <span class="slider-val">${p.angleDeg}°</span>
+            </div>
+          </div>
+          <div class="control-box">
+            <span style="font-weight:700;">2. Honing &amp; Deburring Sequence</span>
+            <div class="segmented-row">
+              <button type="button" class="seg-btn ${p.oilApplied ? `is-selected` : ``}" onclick="toggleSimParam('${sc.id}','oilApplied')">${p.oilApplied ? `✓ ` : ``}Apply Oil</button>
+              <button type="button" class="seg-btn ${p.honedBevel ? `is-selected` : ``}" onclick="toggleSimParam('${sc.id}','honedBevel')">${p.honedBevel ? `✓ ` : ``}Hone Bevel (Raise Burr)</button>
+              <button type="button" class="seg-btn ${p.flattenedBack ? `is-selected` : ``}" onclick="toggleSimParam('${sc.id}','flattenedBack')">${p.flattenedBack ? `✓ ` : ``}Flatten Back (0°)</button>
+              <button type="button" class="seg-btn ${p.testedScrap ? `is-selected` : ``}" onclick="toggleSimParam('${sc.id}','testedScrap')">${p.testedScrap ? `✓ ` : ``}Test on Scrap Wood</button>
+            </div>
+          </div>
+        `;
+      }
+      if (sc.id === `tool_plane`) {
+        return `
+          <div class="control-box">
+            <label for="sim-cap-plane" style="font-weight:700;">1. Cap Iron Setback from Edge (mm)</label>
+            <div class="slider-row">
+              <input type="range" id="sim-cap-plane" min="0.5" max="4.0" step="0.5" value="${p.capSetbackMm}" oninput="setSimParam('${sc.id}','capSetbackMm',Number(this.value))">
+              <span class="slider-val">${p.capSetbackMm} mm</span>
+            </div>
+          </div>
+          <div class="control-box">
+            <label for="sim-depth-plane" style="font-weight:700;">2. Brass Wheel Blade Projection (mm)</label>
+            <div class="slider-row">
+              <input type="range" id="sim-depth-plane" min="0.0" max="1.0" step="0.1" value="${p.depthMm}" oninput="setSimParam('${sc.id}','depthMm',Number(this.value))">
+              <span class="slider-val">${p.depthMm} mm</span>
+            </div>
+          </div>
+          <div class="control-box">
+            <label for="sim-lat-plane" style="font-weight:700;">3. Lateral Adjustment Tilt (Degrees)</label>
+            <div class="slider-row">
+              <input type="range" id="sim-lat-plane" min="-5" max="5" step="1" value="${p.lateralDeg}" oninput="setSimParam('${sc.id}','lateralDeg',Number(this.value))">
+              <span class="slider-val">${p.lateralDeg}°</span>
+            </div>
+            <div class="segmented-row" style="margin-top: var(--space-xs);">
+              <button type="button" class="seg-btn ${p.testedScrap ? `is-selected` : ``}" onclick="toggleSimParam('${sc.id}','testedScrap')">${p.testedScrap ? `✓ ` : ``}Test Thin Curls on Scrap</button>
+            </div>
+          </div>
+        `;
+      }
+      if (sc.id === `tool_gauge`) {
+        return `
+          <div class="control-box">
+            <label for="sim-gap-gauge" style="font-weight:700;">1. Distance Between Fixed &amp; Movable Spurs (mm)</label>
+            <div class="slider-row">
+              <input type="range" id="sim-gap-gauge" min="3" max="12" step="1" value="${p.spurGapMm}" oninput="setSimParam('${sc.id}','spurGapMm',Number(this.value))">
+              <span class="slider-val">${p.spurGapMm} mm</span>
+            </div>
+          </div>
+          <div class="control-box">
+            <label for="sim-stock-gauge" style="font-weight:700;">2. Stock Face to Inner Spur Distance (mm)</label>
+            <div class="slider-row">
+              <input type="range" id="sim-stock-gauge" min="3" max="12" step="1" value="${p.stockDistMm}" oninput="setSimParam('${sc.id}','stockDistMm',Number(this.value))">
+              <span class="slider-val">${p.stockDistMm} mm</span>
+            </div>
+          </div>
+          <div class="control-box">
+            <span style="font-weight:700;">3. Lock &amp; Centring Verification</span>
+            <div class="segmented-row">
+              <button type="button" class="seg-btn ${p.thumbscrewLocked ? `is-selected` : ``}" onclick="toggleSimParam('${sc.id}','thumbscrewLocked')">${p.thumbscrewLocked ? `✓ ` : ``}Lock Thumbscrew</button>
+              <button type="button" class="seg-btn ${p.scribedBothSides ? `is-selected` : ``}" onclick="toggleSimParam('${sc.id}','scribedBothSides')">${p.scribedBothSides ? `✓ ` : ``}Scribe From Both Sides</button>
+            </div>
+          </div>
+        `;
+      }
+      if (sc.id === `tool_coping`) {
+        return `
+          <div class="control-box">
+            <label style="font-weight:700;">1. Blade Tooth Orientation</label>
+            <div class="segmented-row">
+              <button type="button" class="seg-btn ${p.teethDirection === `away` ? `is-selected` : ``}" onclick="setSimParam('${sc.id}','teethDirection','away')">Teeth Point Away</button>
+              <button type="button" class="seg-btn ${p.teethDirection === `handle` ? `is-selected` : ``}" onclick="setSimParam('${sc.id}','teethDirection','handle')">Teeth Point to Handle</button>
+            </div>
+          </div>
+          <div class="control-box">
+            <span style="font-weight:700;">2. Align, Tension &amp; Test</span>
+            <div class="segmented-row">
+              <button type="button" class="seg-btn ${p.pinsAligned ? `is-selected` : ``}" onclick="toggleSimParam('${sc.id}','pinsAligned')">${p.pinsAligned ? `✓ ` : ``}Align Pins Straight</button>
+              <button type="button" class="seg-btn ${p.tensioned ? `is-selected` : ``}" onclick="toggleSimParam('${sc.id}','tensioned')">${p.tensioned ? `✓ ` : ``}Tighten Handle</button>
+              <button type="button" class="seg-btn ${p.testedScrap ? `is-selected` : ``}" onclick="toggleSimParam('${sc.id}','testedScrap')">${p.testedScrap ? `✓ ` : ``}Test on Scrap Wood</button>
+            </div>
+          </div>
+        `;
+      }
+      // tool_plough
+      return `
+        <div class="control-box">
+          <label for="sim-fence-plough" style="font-weight:700;">1. Fence / Guide Distance from Blade (mm)</label>
+          <div class="slider-row">
+            <input type="range" id="sim-fence-plough" min="4" max="16" step="1" value="${p.fenceMm}" oninput="setSimParam('${sc.id}','fenceMm',Number(this.value))">
+            <span class="slider-val">${p.fenceMm} mm</span>
+          </div>
+        </div>
+        <div class="control-box">
+          <label for="sim-depth-plough" style="font-weight:700;">2. Depth Stop Setting (mm)</label>
+          <div class="slider-row">
+            <input type="range" id="sim-depth-plough" min="2" max="12" step="1" value="${p.depthMm}" oninput="setSimParam('${sc.id}','depthMm',Number(this.value))">
+            <span class="slider-val">${p.depthMm} mm</span>
+          </div>
+        </div>
+        <div class="control-box">
+          <span style="font-weight:700;">3. Lock &amp; Front-to-Back Scrap Test</span>
+          <div class="segmented-row">
+            <button type="button" class="seg-btn ${p.knobsLocked ? `is-selected` : ``}" onclick="toggleSimParam('${sc.id}','knobsLocked')">${p.knobsLocked ? `✓ ` : ``}Lock All Screws</button>
+            <button type="button" class="seg-btn ${p.testedScrap ? `is-selected` : ``}" onclick="toggleSimParam('${sc.id}','testedScrap')">${p.testedScrap ? `✓ ` : ``}Test Front-to-Back</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. RENDERING FUNCTIONS
+    // =========================================================================
+    function renderAll() {
+      syncCandidateInputs();
+      renderSummaryKPIs();
+      renderScenarioNav();
+      renderStage();
+      renderOfficialLogBook();
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function syncCandidateInputs() {
+      const nameEl = document.getElementById(`cand-name`);
+      const centreEl = document.getElementById(`cand-centre`);
+      const assessorEl = document.getElementById(`cand-assessor`);
+      const dateEl = document.getElementById(`cand-date`);
+      if (nameEl && nameEl.value !== appState.candidate.name) nameEl.value = appState.candidate.name;
+      if (centreEl && centreEl.value !== appState.candidate.centre) centreEl.value = appState.candidate.centre;
+      if (assessorEl && assessorEl.value !== appState.candidate.assessor) assessorEl.value = appState.candidate.assessor;
+      if (dateEl && dateEl.value !== appState.candidate.date) dateEl.value = appState.candidate.date;
+    }
+
+    function renderSummaryKPIs() {
+      const marks = computeSummaryMarks();
+      const mCount = document.getElementById(`kpi-machine-count`);
+      const tCount = document.getElementById(`kpi-tool-count`);
+      const tHon = document.getElementById(`kpi-tool-honing`);
+      const sScore = document.getElementById(`kpi-safety-score`);
+      const sDesc = document.getElementById(`kpi-safety-desc`);
+      const tot = document.getElementById(`kpi-total-score`);
+
+      if (mCount) mCount.textContent = `${marks.machineMarks} / 5`;
+      if (tCount) tCount.textContent = `${marks.toolMarks} / 5`;
+      if (tHon) tHon.textContent = marks.honingReady ? `Mandatory honing: Ready` : `Mandatory honing: Pending`;
+      if (sScore) sScore.textContent = `${marks.safetyMark} / 5`;
+      if (sDesc) {
+        const band = SAFETY_RUBRIC.find(function (r) { return r.mark === marks.safetyMark; });
+        sDesc.textContent = band ? (marks.safetyMark === 5 ? `No reminders needed` : `${5 - marks.safetyMark}+ reminder band`) : `Select band`;
+      }
+      if (tot) tot.textContent = `${marks.total} / 15`;
+    }
+
+    function renderScenarioNav() {
+      const navMachines = document.getElementById(`nav-machines`);
+      const navTools = document.getElementById(`nav-tools`);
+      const navSafety = document.getElementById(`nav-safety`);
+
+      if (navMachines) {
+        navMachines.innerHTML = MACHINE_SCENARIOS.map(function (sc) {
+          const q = evaluateEntryQuality(sc);
+          const included = appState.scenarios[sc.id].includeInLogBook;
+          const badgeText = q.isReady ? `Ready` : (q.inProgress ? `Draft` : (included ? `Slot` : `Extra`));
+          const badgeClass = q.isReady ? `is-ready` : (q.inProgress ? `is-progress` : ``);
+          return `
+            <button type="button" class="scenario-btn ${appState.activeId === sc.id ? `is-active` : ``}" onclick="selectScenario('${sc.id}')">
+              <span>
+                <span class="scenario-btn-title">${escapeHtml(sc.shortTitle)}</span>
+                <span class="scenario-btn-sub">${included ? `Included in Log Book (1–5)` : `Optional spare scenario`}</span>
+              </span>
+              <span class="scenario-state-dot ${badgeClass}">${badgeText}</span>
+            </button>
+          `;
+        }).join(``);
+      }
+
+      if (navTools) {
+        navTools.innerHTML = TOOL_SCENARIOS.map(function (sc, idx) {
+          const q = evaluateEntryQuality(sc);
+          const badgeText = q.isReady ? `Ready` : (q.inProgress ? `Draft` : `To do`);
+          const badgeClass = q.isReady ? `is-ready` : (q.inProgress ? `is-progress` : ``);
+          return `
+            <button type="button" class="scenario-btn ${appState.activeId === sc.id ? `is-active` : ``}" onclick="selectScenario('${sc.id}')">
+              <span>
+                <span class="scenario-btn-title">${idx + 1}. ${escapeHtml(sc.shortTitle)}</span>
+                <span class="scenario-btn-sub">${sc.mandatory ? `Mandatory SQA procedure` : `Log Book Procedure ${idx + 1}`}</span>
+              </span>
+              <span class="scenario-state-dot ${badgeClass}">${badgeText}</span>
+            </button>
+          `;
+        }).join(``);
+      }
+
+      if (navSafety) {
+        const checkedCount = Object.keys(appState.safety.checkedIds).filter(function (k) {
+          return appState.safety.checkedIds[k];
+        }).length;
+        const totalSafe = SAFETY_CHECKLIST_ITEMS.reduce(function (acc, g) { return acc + g.items.length; }, 0);
+        navSafety.innerHTML = `
+          <button type="button" class="scenario-btn ${appState.activeId === `safe_working` ? `is-active` : ``}" onclick="selectScenario('safe_working')">
+            <span>
+              <span class="scenario-btn-title">Workshop Safety &amp; 0–5 Rubric</span>
+              <span class="scenario-btn-sub">${checkedCount} / ${totalSafe} checks · Mark: ${appState.safety.selectedMark}/5</span>
+            </span>
+            <span class="scenario-state-dot is-ready">${appState.safety.selectedMark}/5</span>
+          </button>
+        `;
+      }
+    }
+
+    function renderStage() {
+      const stage = document.getElementById(`stage-panel`);
+      if (!stage) return;
+
+      if (appState.activeId === `safe_working`) {
+        renderSafetyStage(stage);
+        return;
+      }
+
+      const sc = findScenarioById(appState.activeId) || MACHINE_SCENARIOS[0];
+      const st = appState.scenarios[sc.id];
+      const q = evaluateEntryQuality(sc);
+      const selectedMachinesCount = getSelectedMachineScenarios().length;
+
+      const listA = sc.category === `machine` ? sc.beforeChecks : sc.stepsChecklist;
+      const listB = sc.category === `machine` ? sc.afterChecks : sc.verifyChecklist;
+      const titleA = sc.category === `machine` ? `Before using, I checked…` : `What I did to fix it…`;
+      const titleB = sc.category === `machine` ? `After using, I checked…` : `What I checked…`;
+
+      stage.innerHTML = `
+        <div class="stage-header">
+          <div>
+            <div class="stage-title-row">
+              <span class="step-badge">${sc.category === `machine` ? `M` : `T`}</span>
+              <h2>${escapeHtml(sc.title)}</h2>
+              ${sc.mandatory ? `<span class="status-tag status-tag--warning">Mandatory SQA Entry</span>` : ``}
+            </div>
+            <p class="hint" style="margin-top: var(--space-xs);">${escapeHtml(sc.brief)}</p>
+          </div>
+
+          ${sc.category === `machine` ? `
+            <div class="field" style="min-width: 220px;">
+              <label for="include-toggle">Log Book Slot Assignment</label>
+              <button type="button" id="include-toggle" class="seg-btn ${st.includeInLogBook ? `is-selected` : ``}" onclick="toggleIncludeInLogBook('${sc.id}')">
+                ${st.includeInLogBook ? `✓ Included in Log Book (${selectedMachinesCount}/5)` : `Include in Log Book (${selectedMachinesCount}/5 used)`}
+              </button>
+            </div>
+          ` : ``}
+        </div>
+
+        <!-- Direct-Manipulation Simulator -->
+        <div class="sim-grid">
+          <div class="svg-frame">
+            ${renderSimulatorSvg(sc)}
+            <div class="sim-readout">
+              <span class="status-tag ${q.simOk ? `status-tag--positive` : `status-tag--warning`}">
+                ${q.simOk ? `Simulator Setup Verified` : `${q.simIssues.length} Setup Check(s) Remaining`}
+              </span>
+              <span class="hint">${q.simOk ? `All physical parameters match safe workshop standards.` : escapeHtml(q.simIssues[0])}</span>
+            </div>
+          </div>
+          <div class="controls-stack">
+            ${renderSimulatorControls(sc)}
+            ${!q.simOk ? `
+              <div class="inset inset--warning">
+                <strong>Remaining setup steps:</strong>
+                <ul class="coach-list">
+                  ${q.simIssues.map(function (iss) { return `<li>${escapeHtml(iss)}</li>`; }).join(``)}
+                </ul>
+              </div>
+            ` : `
+              <div class="inset inset--positive">
+                <strong>Safe setup achieved.</strong> Complete the checklist below and write your Log Book entry in your own words.
+              </div>
+            `}
+          </div>
+        </div>
+
+        <!-- Step-by-Step Safety Checklist -->
+        <div>
+          <h3 style="margin-bottom: var(--space-sm);">Interactive Safety &amp; Procedure Checklist</h3>
+          <div class="checklist-grid">
+            <div class="checklist-group">
+              <div class="nav-group-title">${escapeHtml(titleA)}</div>
+              ${listA.map(function (item) {
+                const isChk = Boolean(st.checkedIds && st.checkedIds[item.id]);
+                return `
+                  <label class="check-item">
+                    <input type="checkbox" ${isChk ? `checked` : ``} onchange="toggleScenarioCheck('${sc.id}','${item.id}',this.checked)">
+                    <span class="check-item-text">
+                      <strong>${escapeHtml(item.label)}</strong>
+                      <span class="check-item-why">${escapeHtml(item.why)}</span>
+                    </span>
+                  </label>
+                `;
+              }).join(``)}
+            </div>
+
+            <div class="checklist-group">
+              <div class="nav-group-title">${escapeHtml(titleB)}</div>
+              ${listB.map(function (item) {
+                const isChk = Boolean(st.checkedIds && st.checkedIds[item.id]);
+                return `
+                  <label class="check-item">
+                    <input type="checkbox" ${isChk ? `checked` : ``} onchange="toggleScenarioCheck('${sc.id}','${item.id}',this.checked)">
+                    <span class="check-item-text">
+                      <strong>${escapeHtml(item.label)}</strong>
+                      <span class="check-item-why">${escapeHtml(item.why)}</span>
+                    </span>
+                  </label>
+                `;
+              }).join(``)}
+            </div>
+          </div>
+        </div>
+
+        <!-- Candidate Log Book Reflection Fields + SQA Coach -->
+        <div class="reflection-section">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+            <div>
+              <h3>Your Candidate Log Book Entry (In Your Own Words)</h3>
+              <p class="hint">Entries populate the official Log Book tables below automatically.</p>
+            </div>
+            <button type="button" class="button button--secondary" onclick="draftFromChecklist('${sc.id}')">
+              Draft from checked items
+            </button>
+          </div>
+
+          <div class="proc-date-grid">
+            <div class="field">
+              <label for="proc-input">Procedure carried out (what did you use the tool/machine to do?)</label>
+              <input type="text" id="proc-input" value="${escapeAttr(st.procedureText)}" placeholder="e.g. ${escapeAttr(sc.defaultProcedure)}" oninput="updateScenarioText('${sc.id}','procedureText',this.value)">
+            </div>
+            <div class="field">
+              <label for="proc-date">Date carried out</label>
+              <input type="date" id="proc-date" value="${escapeAttr(st.date)}" oninput="updateScenarioText('${sc.id}','date',this.value)">
+            </div>
+          </div>
+
+          ${sc.category === `machine` ? `
+            <div class="reflection-fields">
+              <div class="field">
+                <label for="col1-input">Before using, I checked…</label>
+                <textarea id="col1-input" placeholder="List specific pre-use checks for this machine (sizes, clamps, guards, extraction)…" oninput="updateScenarioText('${sc.id}','beforeText',this.value)">${escapeHtml(st.beforeText)}</textarea>
+              </div>
+              <div class="field">
+                <label for="col2-input">After using, I checked…</label>
+                <textarea id="col2-input" placeholder="List post-use isolation, waiting for full stop, cleaning, and damage checks…" oninput="updateScenarioText('${sc.id}','afterText',this.value)">${escapeHtml(st.afterText)}</textarea>
+              </div>
+            </div>
+          ` : `
+            <div class="reflection-fields">
+              <div class="field">
+                <label for="col1-input">What I did to fix it…</label>
+                <textarea id="col1-input" placeholder="Explain identifying the fault, reporting to assessor, and exact steps/sizes used to rectify it…" oninput="updateScenarioText('${sc.id}','fixText',this.value)">${escapeHtml(st.fixText)}</textarea>
+              </div>
+              <div class="field">
+                <label for="col2-input">What I checked…</label>
+                <textarea id="col2-input" placeholder="Explain final inspection, assessor check, and testing on scrap timber…" oninput="updateScenarioText('${sc.id}','checkText',this.value)">${escapeHtml(st.checkText)}</textarea>
+              </div>
+            </div>
+          `}
+
+          <div id="sqa-coach-box" class="coach-panel ${q.textReady ? `is-pass` : `is-warn`}">
+            <strong>${q.textReady ? `SQA Standard Check: Ready for 1 mark` : `SQA Standard Check: Needs more specific detail`}</strong>
+            <p class="hint" style="color: var(--on-surface); margin-top: 2px;">${escapeHtml(sc.coachTip)}</p>
+            ${q.feedback.length ? `
+              <ul class="coach-list">
+                ${q.feedback.map(function (fb) { return `<li>${escapeHtml(fb)}</li>`; }).join(``)}
+              </ul>
+            ` : ``}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSafetyStage(stage) {
+      const s = appState.safety;
+      stage.innerHTML = `
+        <div class="stage-header">
+          <div>
+            <div class="stage-title-row">
+              <span class="step-badge">S</span>
+              <h2>Safe Working Procedures &amp; 0–5 Observation Rubric</h2>
+            </div>
+            <p class="hint" style="margin-top: var(--space-xs);">
+              Your assessor observes your safe working conduct throughout the practical activity and awards 0–5 marks.
+              Confirm your daily workshop habits below and review the observation rubric.
+            </p>
+          </div>
+        </div>
+
+        <div class="checklist-grid">
+          ${SAFETY_CHECKLIST_ITEMS.map(function (grp) {
+            return `
+              <div class="checklist-group">
+                <div class="nav-group-title">${escapeHtml(grp.group)}</div>
+                ${grp.items.map(function (item) {
+                  const isChk = Boolean(s.checkedIds && s.checkedIds[item.id]);
+                  return `
+                    <label class="check-item">
+                      <input type="checkbox" ${isChk ? `checked` : ``} onchange="toggleSafetyCheck('${item.id}',this.checked)">
+                      <span class="check-item-text">
+                        <strong>${escapeHtml(item.label)}</strong>
+                        <span class="check-item-why">${escapeHtml(item.why)}</span>
+                      </span>
+                    </label>
+                  `;
+                }).join(``)}
+              </div>
+            `;
+          }).join(``)}
+        </div>
+
+        <div>
+          <h3 style="margin-bottom: var(--space-sm);">Select Safe Working Procedures Mark (0–5)</h3>
+          <p class="hint" style="margin-bottom: var(--space-sm);">Click a row to record your self-assessed or assessor-confirmed mark in the Candidate Log Book.</p>
+          <table class="rubric-table">
+            <thead>
+              <tr>
+                <th>Safe working procedures descriptor</th>
+                <th class="num">Mark</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${SAFETY_RUBRIC.map(function (row) {
+                const sel = Number(s.selectedMark) === row.mark;
+                return `
+                  <tr class="rubric-row-btn ${sel ? `is-selected` : ``}" onclick="setSafetyMark(${row.mark})">
+                    <td>${escapeHtml(row.text)}</td>
+                    <td class="num">${row.mark}</td>
+                  </tr>
+                `;
+              }).join(``)}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="field">
+          <label for="safety-reflection-note">Workshop Safety Reflection / Assessor Intervention Notes (optional)</label>
+          <textarea id="safety-reflection-note" placeholder="Record any reminders received, PPE checks, or safe habits demonstrated during your practical project…" oninput="updateSafetyNote(this.value)">${escapeHtml(s.reflectionNote)}</textarea>
+        </div>
+      `;
+    }
+
+    function renderOfficialLogBook() {
+      const docEl = document.getElementById(`logbook-document`);
+      if (!docEl) return;
+      docEl.innerHTML = buildOfficialLogBookHTML(false);
+    }
+
+    function buildOfficialLogBookHTML(forWordExport) {
+      const marks = computeSummaryMarks();
+      const cand = appState.candidate;
+      const selectedMachines = getSelectedMachineScenarios();
+
+      const machineRowsHtml = [0, 1, 2, 3, 4].map(function (idx) {
+        const sc = selectedMachines[idx];
+        const num = idx + 1;
+        if (!sc) {
+          return `
+            <tr>
+              <td><strong>Procedure ${num}</strong><br><span class="sqa-empty-cell">No machine scenario assigned</span></td>
+              <td></td><td></td><td></td><td></td><td></td>
+            </tr>
+          `;
+        }
+        const st = appState.scenarios[sc.id];
+        const q = evaluateEntryQuality(sc);
+        const procDisplay = st.procedureText.trim()
+          ? `${escapeHtml(st.procedureText)}<br><small>${escapeHtml(st.date || ``)}</small>`
+          : `<span class="sqa-empty-cell">[${escapeHtml(sc.shortTitle)} — not yet written]</span>`;
+        const beforeDisplay = st.beforeText.trim() ? formatMultiline(st.beforeText) : `<span class="sqa-empty-cell">—</span>`;
+        const afterDisplay = st.afterText.trim() ? formatMultiline(st.afterText) : `<span class="sqa-empty-cell">—</span>`;
+        const candSig = cand.name ? escapeHtml(cand.name) : ``;
+        const assSig = ``;
+        const markText = forWordExport
+          ? ``
+          : (q.textReady ? `<strong>1 mark (draft)</strong><br>Specific pre/post checks detailed.` : `<strong>0 marks (draft)</strong><br>Add specific procedure &amp; checks.`);
+        return `
+          <tr>
+            <td><strong>Procedure ${num}</strong><br>${procDisplay}</td>
+            <td>${beforeDisplay}</td>
+            <td>${afterDisplay}</td>
+            <td>${candSig}</td>
+            <td>${assSig}</td>
+            <td>${markText}</td>
+          </tr>
+        `;
+      }).join(``);
+
+      const toolRowsHtml = TOOL_SCENARIOS.map(function (sc, idx) {
+        const num = idx + 1;
+        const st = appState.scenarios[sc.id];
+        const q = evaluateEntryQuality(sc);
+        const procDisplay = st.procedureText.trim()
+          ? `${escapeHtml(st.procedureText)}<br><small>${escapeHtml(st.date || ``)}</small>`
+          : `<span class="sqa-empty-cell">[${escapeHtml(sc.shortTitle)} — not yet written]</span>`;
+        const fixDisplay = st.fixText.trim() ? formatMultiline(st.fixText) : `<span class="sqa-empty-cell">—</span>`;
+        const chkDisplay = st.checkText.trim() ? formatMultiline(st.checkText) : `<span class="sqa-empty-cell">—</span>`;
+        const candSig = cand.name ? escapeHtml(cand.name) : ``;
+        const assSig = ``;
+        const markText = forWordExport
+          ? ``
+          : (q.textReady ? `<strong>1 mark (draft)</strong><br>Rectification &amp; check detailed.` : `<strong>0 marks (draft)</strong><br>Add fault, fix &amp; scrap test.`);
+        return `
+          <tr>
+            <td><strong>Procedure ${num}</strong><br>${procDisplay}</td>
+            <td>${fixDisplay}</td>
+            <td>${chkDisplay}</td>
+            <td>${candSig}</td>
+            <td>${assSig}</td>
+            <td>${markText}</td>
+          </tr>
+        `;
+      }).join(``);
+
+      const safeRowsHtml = SAFETY_RUBRIC.map(function (row) {
+        const isSel = Number(appState.safety.selectedMark) === row.mark;
+        const rowStyle = (forWordExport && isSel) ? ` style="background-color: gainsboro; font-weight: bold;"` : ``;
+        const rowClass = (!forWordExport && isSel) ? ` style="background: var(--primary-container); font-weight: 700;"` : ``;
+        return `
+          <tr${forWordExport ? rowStyle : rowClass}>
+            <td>${isSel ? `✓ ` : ``}${escapeHtml(row.text)}</td>
+            <td class="num-col"><strong>${row.mark}</strong></td>
+          </tr>
+        `;
+      }).join(``);
+
+      return `
+        <div>
+          <h3 style="font-size: 1.25rem; margin-bottom: 4px;">National 5 Practical Woodworking: practical activity</h3>
+          <h4 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 12px;">Candidate log book</h4>
+
+          <table class="sqa-table" style="margin-bottom: 12px;">
+            <tbody>
+              <tr>
+                <td style="width: 50%;"><strong>Centre:</strong> ${escapeHtml(cand.centre || `____________________`)}</td>
+                <td style="width: 50%;"><strong>Candidate name:</strong> ${escapeHtml(cand.name || `____________________`)}</td>
+              </tr>
+              <tr>
+                <td><strong>Candidate signature:</strong> ${cand.name ? escapeHtml(cand.name) : `____________________`}</td>
+                <td><strong>Assessor name / signature:</strong> ${escapeHtml(cand.assessor || `____________________`)}</td>
+              </tr>
+              <tr>
+                <td colspan="2"><strong>Date:</strong> ${escapeHtml(cand.date || `____ / ____ / ____`)}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <table class="sqa-table">
+            <thead>
+              <tr>
+                <th>Area</th>
+                <th class="num-col">Total marks for each area</th>
+                <th class="num-col">Total mark for log book</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Machine and power tool care and maintenance</td>
+                <td class="num-col">${forWordExport ? `${marks.machineMarks} / 5` : `${marks.machineMarks} / 5`}</td>
+                <td class="num-col" rowspan="3" style="vertical-align: middle; font-size: 1.15rem;"><strong>${marks.total} / 15</strong></td>
+              </tr>
+              <tr>
+                <td>Tool care and maintenance</td>
+                <td class="num-col">${marks.toolMarks} / 5</td>
+              </tr>
+              <tr>
+                <td>Safe working procedures</td>
+                <td class="num-col">${marks.safetyMark} / 5</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="print-break-before">
+          <h4 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 8px;">Machine and power tool care and maintenance</h4>
+          <div class="sqa-table-wrap">
+            <table class="sqa-table">
+              <thead>
+                <tr>
+                  <th style="width: 18%;">Procedure and date carried out</th>
+                  <th style="width: 26%;">Before using, I checked…</th>
+                  <th style="width: 26%;">After using, I checked…</th>
+                  <th style="width: 9%;">Candidate signature</th>
+                  <th style="width: 9%;">Assessor signature</th>
+                  <th style="width: 12%;">1 mark or 0 marks and comments</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${machineRowsHtml}
+              </tbody>
+            </table>
+          </div>
+          <ul class="sqa-note-list" style="margin-top: 8px;">
+            <li>You must complete the relevant boxes for each machine/power tool procedure check you carry out.</li>
+            <li>The checks must be relevant to the machine/power tools you are using and not general care and maintenance procedures.</li>
+            <li>Your assessor should discuss your mark with you before signing off.</li>
+          </ul>
+          <p style="margin-top: 6px;"><strong>Machine and power tool care and maintenance — Total marks awarded:</strong> ${marks.machineMarks} / 5</p>
+        </div>
+
+        <div class="print-break-before">
+          <h4 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 8px;">Tool care and maintenance</h4>
+          <div class="sqa-table-wrap">
+            <table class="sqa-table">
+              <thead>
+                <tr>
+                  <th style="width: 18%;">Procedure and date carried out</th>
+                  <th style="width: 26%;">What I did to fix it….</th>
+                  <th style="width: 26%;">What I checked…</th>
+                  <th style="width: 9%;">Candidate signature</th>
+                  <th style="width: 9%;">Assessor signature</th>
+                  <th style="width: 12%;">1 mark or 0 marks and comments</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${toolRowsHtml}
+              </tbody>
+            </table>
+          </div>
+          <ul class="sqa-note-list" style="margin-top: 8px;">
+            <li>You must complete the relevant boxes for each issue you identify and procedure you carry out.</li>
+            <li>You will be presented with tools that require attention, need repaired or set.</li>
+            <li>You should identify the issue, report it to your assessor and then rectify it (including honing a chisel or plane iron).</li>
+            <li>Your assessor should discuss your mark with you before signing off.</li>
+          </ul>
+          <p style="margin-top: 6px;"><strong>Tool care and maintenance — Total marks awarded:</strong> ${marks.toolMarks} / 5</p>
+        </div>
+
+        <div>
+          <h4 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 6px;">Safe working procedures</h4>
+          <p style="font-size: 0.875rem; margin-bottom: 8px;">
+            An important part of the course is your ability to work in a safe manner. You must adhere to all health and safety procedures
+            associated with the use of various power, machine and hand tools, and processes that you encounter during the course.
+          </p>
+          <table class="sqa-table">
+            <thead>
+              <tr>
+                <th>Safe working procedures</th>
+                <th class="num-col">Mark</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${safeRowsHtml}
+            </tbody>
+          </table>
+          ${appState.safety.reflectionNote.trim() ? `<p style="margin-top: 8px; font-size: 0.875rem;"><strong>Candidate / Assessor notes:</strong> ${escapeHtml(appState.safety.reflectionNote)}</p>` : ``}
+          <p style="margin-top: 6px;"><strong>Safe working procedures — Total marks awarded:</strong> ${marks.safetyMark} / 5</p>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. EVENT HANDLERS (All Hoisted Function Declarations)
+    // =========================================================================
+    function selectScenario(id) {
+      appState.activeId = id;
+      renderAll();
+      persistState(false);
+    }
+
+    function updateCandidateField(key, val) {
+      appState.candidate[key] = val;
+      renderOfficialLogBook();
+      persistState(false);
+    }
+
+    function setSimParam(scId, paramKey, val) {
+      if (!appState.scenarios[scId]) return;
+      appState.scenarios[scId].sim[paramKey] = val;
+      renderStage();
+      renderScenarioNav();
+      persistState(false);
+    }
+
+    function toggleSimParam(scId, paramKey) {
+      if (!appState.scenarios[scId]) return;
+      appState.scenarios[scId].sim[paramKey] = !appState.scenarios[scId].sim[paramKey];
+      renderStage();
+      renderScenarioNav();
+      persistState(false);
+    }
+
+    function spinLatheBlank(scId) {
+      if (!appState.scenarios[scId]) return;
+      latheSpinAngle += 90;
+      appState.scenarios[scId].sim.rotatedByHand = true;
+      renderStage();
+      renderScenarioNav();
+      persistState(false);
+    }
+
+    function toggleScenarioCheck(scId, itemId, isChecked) {
+      if (!appState.scenarios[scId]) return;
+      if (!appState.scenarios[scId].checkedIds) appState.scenarios[scId].checkedIds = {};
+      appState.scenarios[scId].checkedIds[itemId] = isChecked;
+      renderScenarioNav();
+      persistState(false);
+    }
+
+    function toggleIncludeInLogBook(scId) {
+      const st = appState.scenarios[scId];
+      if (!st) return;
+      if (!st.includeInLogBook) {
+        const currentSelected = getSelectedMachineScenarios();
+        if (currentSelected.length >= 5) {
+          const msgEl = document.getElementById(`export-feedback`);
+          if (msgEl) {
+            msgEl.textContent = `You already have 5 machine procedures selected for Procedures 1–5. Untick one machine first to swap this in.`;
+          }
+          return;
+        }
+        st.includeInLogBook = true;
+      } else {
+        st.includeInLogBook = false;
+      }
+      renderAll();
+      persistState(true);
+    }
+
+    function updateScenarioText(scId, fieldKey, val) {
+      if (!appState.scenarios[scId]) return;
+      appState.scenarios[scId][fieldKey] = val;
+
+      const sc = findScenarioById(scId);
+      if (sc) {
+        const q = evaluateEntryQuality(sc);
+        const coach = document.getElementById(`sqa-coach-box`);
+        if (coach) {
+          coach.className = `coach-panel ${q.textReady ? `is-pass` : `is-warn`}`;
+          coach.innerHTML = `
+            <strong>${q.textReady ? `SQA Standard Check: Ready for 1 mark` : `SQA Standard Check: Needs more specific detail`}</strong>
+            <p class="hint" style="color: var(--on-surface); margin-top: 2px;">${escapeHtml(sc.coachTip)}</p>
+            ${q.feedback.length ? `<ul class="coach-list">${q.feedback.map(function (fb) { return `<li>${escapeHtml(fb)}</li>`; }).join(``)}</ul>` : ``}
+          `;
+        }
+      }
+      renderSummaryKPIs();
+      renderScenarioNav();
+      renderOfficialLogBook();
+      persistState(false);
+    }
+
+    function draftFromChecklist(scId) {
+      const sc = findScenarioById(scId);
+      const st = appState.scenarios[scId];
+      if (!sc || !st) return;
+
+      if (!st.procedureText.trim()) {
+        st.procedureText = sc.defaultProcedure;
+      }
+
+      if (sc.category === `machine`) {
+        const selBefore = sc.beforeChecks
+          .filter(function (c) { return st.checkedIds[c.id]; })
+          .map(function (c) { return `• ${c.label}.`; });
+        const selAfter = sc.afterChecks
+          .filter(function (c) { return st.checkedIds[c.id]; })
+          .map(function (c) { return `• ${c.label}.`; });
+        st.beforeText = selBefore.length ? selBefore.join(`\n`) : sc.beforeChecks.map(function (c) { return `• ${c.label}.`; }).join(`\n`);
+        st.afterText = selAfter.length ? selAfter.join(`\n`) : sc.afterChecks.map(function (c) { return `• ${c.label}.`; }).join(`\n`);
+      } else {
+        const selFix = sc.stepsChecklist
+          .filter(function (c) { return st.checkedIds[c.id]; })
+          .map(function (c) { return `• ${c.label}.`; });
+        const selChk = sc.verifyChecklist
+          .filter(function (c) { return st.checkedIds[c.id]; })
+          .map(function (c) { return `• ${c.label}.`; });
+        st.fixText = selFix.length ? selFix.join(`\n`) : sc.stepsChecklist.map(function (c) { return `• ${c.label}.`; }).join(`\n`);
+        st.checkText = selChk.length ? selChk.join(`\n`) : sc.verifyChecklist.map(function (c) { return `• ${c.label}.`; }).join(`\n`);
+      }
+
+      renderAll();
+      persistState(true);
+    }
+
+    function toggleSafetyCheck(itemId, isChecked) {
+      appState.safety.checkedIds[itemId] = isChecked;
+      renderScenarioNav();
+      persistState(false);
+    }
+
+    function setSafetyMark(markVal) {
+      appState.safety.selectedMark = markVal;
+      renderAll();
+      persistState(true);
+    }
+
+    function updateSafetyNote(val) {
+      appState.safety.reflectionNote = val;
+      renderOfficialLogBook();
+      persistState(false);
+    }
+
+    function handleResetProgress(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Click again to confirm reset`;
+        if (resetRevertTimer) clearTimeout(resetRevertTimer);
+        resetRevertTimer = setTimeout(function () {
+          btn.dataset.armed = `false`;
+          btn.innerHTML = `<i data-lucide="rotate-ccw" width="18" height="18" aria-hidden="true"></i> Clear &amp; reset progress`;
+          if (window.lucide && typeof window.lucide.createIcons === `function`) {
+            window.lucide.createIcons();
+          }
+        }, 4000);
+        return;
+      }
+
+      if (resetRevertTimer) clearTimeout(resetRevertTimer);
+      btn.dataset.armed = `false`;
+      btn.innerHTML = `<i data-lucide="rotate-ccw" width="18" height="18" aria-hidden="true"></i> Clear &amp; reset progress`;
+      appState = createInitialState();
+      renderAll();
+      persistState(true);
+      const msgEl = document.getElementById(`export-feedback`);
+      if (msgEl) msgEl.textContent = `All progress, simulator setups, and reflections have been cleared.`;
+    }
+
+    function printLogBook() {
+      const msgEl = document.getElementById(`export-feedback`);
+      if (msgEl) msgEl.textContent = `Opening print dialogue — choose "Save as PDF" to export your Candidate Log Book.`;
+      window.print();
+    }
+
+    function exportWordDoc() {
+      const docBody = buildOfficialLogBookHTML(true);
+      const wordHtml = `<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <title>National 5 Practical Woodworking Candidate Log Book</title>
+  <style>
+    body { font-family: Calibri, Arial, sans-serif; font-size: 10.5pt; color: black; margin: 18mm; }
+    h3 { font-size: 14pt; margin: 0 0 4pt 0; }
+    h4 { font-size: 11.5pt; margin: 12pt 0 6pt 0; color: navy; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 10pt; }
+    th, td { border: 1pt solid black; padding: 5pt 6pt; text-align: left; vertical-align: top; }
+    thead th { background-color: whitesmoke; font-weight: bold; }
+    .num-col { text-align: right; }
+    .sqa-empty-cell { color: dimgray; font-style: italic; }
+    .sqa-note-list { margin: 4pt 0 8pt 16pt; font-size: 9pt; color: dimgray; }
+    .print-break-before { page-break-before: always; }
+  </style>
+</head>
+<body>
+  ${docBody}
+</body>
+</html>`;
+
+      const safeName = (appState.candidate.name || `Candidate`).trim().replace(/[^a-zA-Z0-9_-]+/g, `_`);
+      const filename = `N5_Practical_Woodworking_Log_Book_${safeName}.doc`;
+      const msgEl = document.getElementById(`export-feedback`);
+
+      try {
+        const blob = new Blob([wordHtml], { type: `application/msword;charset=utf-8` });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement(`a`);
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+        if (msgEl) msgEl.textContent = `Word-compatible log book downloaded as ${filename}.`;
+      } catch (e) {
+        if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+          window.notebookAppApi.triggerFileDownload({
+            content: wordHtml,
+            contentType: `text/plain`,
+            encoding: `UTF-8`,
+            filename: filename
+          });
+          if (msgEl) msgEl.textContent = `Exported log book file as ${filename}.`;
+        } else if (msgEl) {
+          msgEl.textContent = `Browser download was blocked — please use Print / Save as PDF instead.`;
+        }
+      }
+    }
+
+    function scrollToWorkbench() {
+      const el = document.getElementById(`stage-panel`);
+      if (el) el.scrollIntoView({ behavior: `smooth`, block: `start` });
+    }
+
+    // =========================================================================
+    // 7. HELPERS & INITIALISATION
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str || ``)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    function formatMultiline(str) {
+      return escapeHtml(str).replace(/\n/g, `<br>`);
+    }
+
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved) {
+            appState = mergeSavedState(saved);
+            setSaveStatus(`saved`, `Restored previous progress`);
+          } else {
+            setSaveStatus(`saved`, `Ready · Auto-save active`);
+          }
+        } else {
+          setSaveStatus(`saved`, `Ready · Session active`);
+        }
+      } catch (err) {
+        setSaveStatus(`warning`, `Started fresh session`);
+      }
+
+      renderAll();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
