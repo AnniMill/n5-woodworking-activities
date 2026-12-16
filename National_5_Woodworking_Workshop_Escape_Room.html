@@ -1,0 +1,3485 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="bauhaus">
+  <title>National 5 Practical Woodworking — Workshop Escape Room</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Bauhaus) */
+      --background: #f5f0e8;
+      --surface-container-low: #f2ede5;
+      --surface-container: #eee9e0;
+      --surface-container-high: #e8e3da;
+
+      /* Ink */
+      --on-surface: #1a1a1a;
+      --on-surface-variant: #4a4a4a;
+
+      /* Lines */
+      --outline: #1a1a1a;
+      --outline-variant: #d0cbc3;
+
+      /* Accents */
+      --primary: #1a1a1a;
+      --on-primary: #ffffff;
+      --primary-container: #ffcc00;
+      --on-primary-container: #1a1a1a;
+      --secondary: #e63b2e;
+      --tertiary: #0055ff;
+      --on-tertiary: #ffffff;
+      --error: #cc0000;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #e63b2e;
+      --data-2: #0055ff;
+      --data-3: #1a1a1a;
+      --data-4: #9a7300;
+      --data-context: #b5afa5;
+
+      /* Semantic additions (WCAG AA compliant on paper) */
+      --positive: #136f3a;
+      --positive-container: #dff2e6;
+      --warning: #8f5300;
+      --warning-container: #fff2cc;
+      --error-container: #fde8e8;
+      --focus: #0055ff;
+      --timber-light: #e7c99b;
+      --timber-mid: #c99a5b;
+      --timber-dark: #8c5c2b;
+      --steel: #68737d;
+      --steel-light: #c8d0d8;
+      --brass: #d4a017;
+
+      /* Fonts */
+      --font-headline: 'Space Grotesk', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-label: 'Space Grotesk', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --border-thick: 3px solid var(--outline);
+      --border-medium: 2px solid var(--outline);
+      --border-hairline: 1px solid var(--outline-variant);
+      --offset-shadow: 5px 5px 0 var(--outline);
+      --offset-shadow-sm: 3px 3px 0 var(--outline);
+      --rule-heavy: 6px solid var(--outline);
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(2rem, 1.5rem + 2.2vw, 3.25rem);
+      --headline-size: clamp(1.375rem, 1.15rem + 0.8vw, 1.875rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography helpers */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    p {
+      margin: 0;
+      max-width: 68ch;
+    }
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--primary);
+      color: var(--on-primary);
+      border-radius: var(--rounded);
+    }
+    .kicker--yellow {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: var(--border-medium);
+    }
+    .kicker--blue {
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+    }
+    .kicker--positive {
+      background: var(--positive);
+      color: var(--on-primary);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header & Opening Title */
+    .workshop-header {
+      border-top: var(--rule-heavy);
+      border-bottom: var(--border-thick);
+      padding-block: var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--display-size);
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+      color: var(--on-surface);
+      margin-top: var(--space-sm);
+    }
+    .title mark {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding-inline: var(--space-xs);
+      box-decoration-break: clone;
+    }
+    .header-subtitle {
+      margin-top: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: var(--subhead-size);
+      line-height: 1.45;
+    }
+
+    /* Status & Pupil Control Panel */
+    .status-panel {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+      border-bottom: var(--border-medium);
+      padding-bottom: var(--space-sm);
+    }
+    .save-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      border: var(--border-medium);
+      border-radius: var(--rounded);
+      background: var(--positive-container);
+      color: var(--positive);
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 700;
+    }
+    .save-badge--saving {
+      background: var(--warning-container);
+      color: var(--warning);
+    }
+    .progress-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .stat-tile {
+      background: var(--background);
+      border: var(--border-medium);
+      padding: var(--space-sm);
+    }
+    .stat-tile__label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+    .stat-tile__value {
+      font-family: var(--font-headline);
+      font-size: 1.5rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+      margin-top: var(--space-xs);
+    }
+
+    /* Form Controls */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface);
+    }
+    .field-hint {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+    .input-text, .input-select, .input-number {
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      color: var(--on-surface);
+      background: var(--background);
+      border: var(--border-medium);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      width: 100%;
+    }
+    .input-select {
+      padding-right: var(--space-xl);
+    }
+    .input-code {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.25em;
+      text-align: center;
+      max-width: 200px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow-sm);
+      background: var(--background);
+      color: var(--on-surface);
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--primary);
+      color: var(--on-primary);
+      transform: translate(-1px, -1px);
+    }
+    .btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: none;
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .btn--primary {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn--blue {
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+    }
+    .btn--blue:hover:not(:disabled) {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn--danger {
+      background: var(--background);
+      color: var(--error);
+      border-color: var(--error);
+    }
+    .btn--danger:hover:not(:disabled) {
+      background: var(--error);
+      color: var(--on-error);
+    }
+    .btn--armed {
+      background: var(--error);
+      color: var(--on-error);
+      border-color: var(--outline);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    /* Station Navigation Stepper */
+    .station-nav {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .nav-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 76px;
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      text-align: left;
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .nav-tile:hover:not(:disabled) {
+      transform: translate(-2px, -2px);
+      box-shadow: var(--offset-shadow-sm);
+    }
+    .nav-tile--active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: var(--offset-shadow-sm);
+    }
+    .nav-tile--unlocked {
+      background: var(--positive-container);
+    }
+    .nav-tile--unlocked.nav-tile--active {
+      background: var(--primary-container);
+    }
+    .nav-tile--locked {
+      background: var(--surface-container-high);
+      color: var(--on-surface-variant);
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+    .nav-tile__top {
+      display: flex;
+      width: 100%;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .nav-tile__title {
+      font-family: var(--font-headline);
+      font-size: 0.9375rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .nav-tile__code {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 700;
+    }
+
+    /* Main Workspace Layout */
+    .workspace-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Station Block */
+    .station-card {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+      border-top-width: 10px;
+    }
+    .station-card--red { border-top-color: var(--secondary); }
+    .station-card--blue { border-top-color: var(--tertiary); }
+    .station-card--yellow { border-top-color: var(--primary-container); }
+    .station-card--black { border-top-color: var(--primary); }
+    .station-card--positive { border-top-color: var(--positive); }
+
+    .station-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+      border-bottom: var(--border-thick);
+      padding-bottom: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+    .station-head h2 {
+      font-size: var(--headline-size);
+      letter-spacing: -0.02em;
+      line-height: 1.08;
+      margin-top: var(--space-sm);
+    }
+    .station-brief {
+      margin-top: var(--space-sm);
+      color: var(--on-surface-variant);
+    }
+
+    /* Sub-task Blocks */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .task-box {
+      border: var(--border-medium);
+      background: var(--background);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      container-type: inline-size;
+    }
+    .task-box--solved {
+      border-color: var(--positive);
+      box-shadow: 3px 3px 0 var(--positive);
+    }
+    .task-box__header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+      border-bottom: var(--border-hairline);
+      padding-bottom: var(--space-sm);
+    }
+    .task-box__title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 700;
+    }
+    .digit-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      padding: var(--space-xs) var(--space-sm);
+      border: var(--border-medium);
+      background: var(--surface-container);
+    }
+    .digit-pill--revealed {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Interactive Choice Grids */
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .choice-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-xs);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 52px;
+      border: var(--border-medium);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+    .choice-btn:hover {
+      background: var(--surface-container-high);
+      transform: translate(-1px, -1px);
+    }
+    .choice-btn--selected {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 600;
+      box-shadow: 2px 2px 0 var(--outline);
+    }
+    .choice-btn--correct {
+      background: var(--positive-container);
+      border-color: var(--positive);
+      font-weight: 600;
+    }
+
+    /* Interactive SVG Containers */
+    .diagram-frame {
+      border: var(--border-medium);
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .diagram-frame svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      max-height: 300px;
+    }
+    .diagram-caption {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Slider + Readout Controls */
+    .control-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .range-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--tertiary);
+      min-height: 32px;
+      cursor: pointer;
+    }
+    .readout-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--border-medium);
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    /* Tables */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+    }
+    .data-table th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      text-align: left;
+      padding: var(--space-sm);
+      border-bottom: var(--border-thick);
+    }
+    .data-table td {
+      padding: var(--space-sm);
+      border-bottom: var(--border-hairline);
+      vertical-align: middle;
+    }
+    .data-table .num {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Feedback Banners */
+    .feedback {
+      padding: var(--space-sm) var(--space-md);
+      border: var(--border-medium);
+      font-size: 0.9375rem;
+      display: none;
+    }
+    .feedback--visible { display: block; }
+    .feedback--ok {
+      background: var(--positive-container);
+      border-color: var(--positive);
+      color: var(--on-surface);
+    }
+    .feedback--err {
+      background: var(--error-container);
+      border-color: var(--error);
+      color: var(--error);
+      font-weight: 600;
+    }
+    .feedback--info {
+      background: var(--warning-container);
+      border-color: var(--outline);
+      color: var(--on-surface);
+    }
+
+    /* Side Rail: Padlock + Autonomous Hints */
+    .side-rail {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .padlock-panel {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .padlock-panel--unlocked {
+      background: var(--positive-container);
+    }
+    .code-slots {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+    .code-slot {
+      border: var(--border-medium);
+      background: var(--background);
+      padding: var(--space-sm) var(--space-xs);
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+    .code-slot--filled {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .hint-panel {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background: var(--background);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .hint-item {
+      border-left: 4px solid var(--tertiary);
+      background: var(--surface-container-low);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.875rem;
+    }
+    .hint-item__tier {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--tertiary);
+      margin-bottom: var(--space-xs);
+    }
+
+    /* Checklist rows */
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      border: var(--border-medium);
+      background: var(--background);
+      cursor: pointer;
+      min-height: 44px;
+    }
+    .check-row input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      accent-color: var(--tertiary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    /* Completion Certificate */
+    .certificate {
+      border: 6px double var(--outline);
+      background: var(--background);
+      padding: var(--space-xl);
+      box-shadow: var(--offset-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .certificate-header {
+      border-bottom: var(--border-thick);
+      padding-bottom: var(--space-md);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+    }
+    .certificate-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Staff Key Drawer */
+    .teacher-drawer {
+      border-top: var(--rule-heavy);
+      padding-top: var(--space-lg);
+      margin-top: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .teacher-content {
+      border: var(--border-medium);
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: none;
+    }
+    .teacher-content--open { display: block; }
+
+    .hidden { display: none !important; }
+
+    /* Mobile breakpoint */
+    @media (max-width: 820px) {
+      .workshop-header {
+        grid-template-columns: 1fr;
+      }
+      .workspace-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .station-card {
+        padding: var(--space-md);
+      }
+      .certificate {
+        padding: var(--space-md);
+      }
+    }
+
+    /* Print styling for Completion Certificate */
+    @media print {
+      body {
+        background: var(--background);
+      }
+      .no-print {
+        display: none !important;
+      }
+      .page-grid {
+        max-width: 100%;
+        padding: 0;
+      }
+      .certificate {
+        box-shadow: none;
+        border: 4px solid var(--outline);
+        page-break-inside: avoid;
+      }
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- HEADER -->
+    <header class="workshop-header">
+      <div>
+        <span class="kicker kicker--yellow">SQA National 5 Practical Woodworking</span>
+        <h1 class="title">Workshop <mark>Escape Room</mark></h1>
+        <p class="header-subtitle">
+          Five locked bench stations stand between you and workshop clearance. Solve each station’s practical puzzles to uncover its 4-digit padlock code, then complete the physical Practical Extension Checkpoint with your teacher.
+        </p>
+      </div>
+
+      <aside class="status-panel no-print" aria-label="Session progress and saving controls">
+        <div class="status-row">
+          <span class="kicker">Bench Log</span>
+          <span id="save-status-badge" class="save-badge" role="status" aria-live="polite">
+            <i data-lucide="check-circle-2" style="width:14px;height:14px;" aria-hidden="true"></i>
+            <span id="save-status-text">Auto-save ready</span>
+          </span>
+        </div>
+
+        <div class="progress-stats">
+          <div class="stat-tile">
+            <div class="stat-tile__label">Stations</div>
+            <div class="stat-tile__value" id="stat-stations">0 / 5</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile__label">Checkpoint</div>
+            <div class="stat-tile__value" id="stat-checkpoint">Locked</div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="pupil-name-input">Pupil name (for certificate)</label>
+          <input
+            id="pupil-name-input"
+            class="input-text"
+            type="text"
+            placeholder="e.g. Callum MacLeod"
+            oninput="updatePupilName(this.value)"
+          >
+        </div>
+
+        <div class="btn-row">
+          <button
+            id="reset-progress-btn"
+            type="button"
+            class="btn btn--danger"
+            onclick="handleResetClick(this)"
+          >
+            <i data-lucide="rotate-ccw" style="width:16px;height:16px;" aria-hidden="true"></i>
+            <span>Reset progress</span>
+          </button>
+        </div>
+        <div id="reset-status-note" class="field-hint">
+          Your unlocked stations, codes, hints, and bench checks save automatically across page reloads.
+        </div>
+      </aside>
+    </header>
+
+    <!-- STATION MAP / STEPPER -->
+    <nav class="station-nav no-print" aria-label="Workshop stations">
+      <button id="nav-station-1" type="button" class="nav-tile nav-tile--active" onclick="selectStation(1)">
+        <span class="nav-tile__top">
+          <span>Station 01</span>
+          <span id="nav-badge-1">ACTIVE</span>
+        </span>
+        <span class="nav-tile__title">Safety Clearance &amp; PPE</span>
+        <span class="nav-tile__code" id="nav-code-1">Code: _ _ _ _</span>
+      </button>
+
+      <button id="nav-station-2" type="button" class="nav-tile nav-tile--locked" onclick="selectStation(2)">
+        <span class="nav-tile__top">
+          <span>Station 02</span>
+          <span id="nav-badge-2">LOCKED</span>
+        </span>
+        <span class="nav-tile__title">Tool Setup &amp; Adjustment</span>
+        <span class="nav-tile__code" id="nav-code-2">Code: _ _ _ _</span>
+      </button>
+
+      <button id="nav-station-3" type="button" class="nav-tile nav-tile--locked" onclick="selectStation(3)">
+        <span class="nav-tile__top">
+          <span>Station 03</span>
+          <span id="nav-badge-3">LOCKED</span>
+        </span>
+        <span class="nav-tile__title">Blueprint &amp; Cutting List</span>
+        <span class="nav-tile__code" id="nav-code-3">Code: _ _ _ _</span>
+      </button>
+
+      <button id="nav-station-4" type="button" class="nav-tile nav-tile--locked" onclick="selectStation(4)">
+        <span class="nav-tile__top">
+          <span>Station 04</span>
+          <span id="nav-badge-4">LOCKED</span>
+        </span>
+        <span class="nav-tile__title">Timber &amp; Sustainability</span>
+        <span class="nav-tile__code" id="nav-code-4">Code: _ _ _ _</span>
+      </button>
+
+      <button id="nav-station-5" type="button" class="nav-tile nav-tile--locked" onclick="selectStation(5)">
+        <span class="nav-tile__top">
+          <span>Station 05</span>
+          <span id="nav-badge-5">LOCKED</span>
+        </span>
+        <span class="nav-tile__title">Complex Jointing Finale</span>
+        <span class="nav-tile__code" id="nav-code-5">Code: _ _ _ _</span>
+      </button>
+
+      <button id="nav-station-6" type="button" class="nav-tile nav-tile--locked" onclick="selectStation(6)">
+        <span class="nav-tile__top">
+          <span>Checkpoint</span>
+          <span id="nav-badge-6">LOCKED</span>
+        </span>
+        <span class="nav-tile__title">Practical Bench &amp; Certificate</span>
+        <span class="nav-tile__code" id="nav-code-6">Teacher Digit</span>
+      </button>
+    </nav>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="workspace-layout">
+
+      <!-- ACTIVE STATION CONTAINER -->
+      <section aria-live="polite">
+
+        <!-- ======================================================= -->
+        <!-- STATION 1: SAFETY CLEARANCE & PPE LOCK                  -->
+        <!-- ======================================================= -->
+        <article id="station-view-1" class="station-card station-card--red">
+          <div class="station-head">
+            <div>
+              <span class="kicker">Station 01 • Safety Interlock</span>
+              <h2>Safety Clearance &amp; PPE Lock</h2>
+              <p class="station-brief">
+                Complete all four workshop safety audits to recover the 4-digit padlock code before power is enabled at the machines.
+              </p>
+            </div>
+            <span id="s1-status-tag" class="kicker kicker--yellow">In Progress</span>
+          </div>
+
+          <div class="task-list">
+            <!-- S1 Task 1 -->
+            <div id="s1-t1-box" class="task-box">
+              <div class="task-box__header">
+                <h3 class="task-box__title">1. Woodturning Lathe PPE Loadout</h3>
+                <span id="s1-d1-pill" class="digit-pill">Digit 1: ?</span>
+              </div>
+              <p>
+                You are setting up to turn a beech spindle between centres on the woodwork lathe. Toggle ON <strong>only</strong> the items that are safe and required. Leave entanglement hazards OFF.
+              </p>
+              <div class="choice-grid">
+                <button id="ppe-goggles" type="button" class="choice-btn" onclick="toggleS1Ppe('goggles')">
+                  <strong>Safety Goggles / Visor</strong>
+                  <span>Eye protection from flying wood chips</span>
+                </button>
+                <button id="ppe-gloves" type="button" class="choice-btn" onclick="toggleS1Ppe('gloves')">
+                  <strong>Heavy Workshop Gloves</strong>
+                  <span>Hand covering near spinning work</span>
+                </button>
+                <button id="ppe-ear" type="button" class="choice-btn" onclick="toggleS1Ppe('ear')">
+                  <strong>Ear Defenders</strong>
+                  <span>Hearing protection for machine noise</span>
+                </button>
+                <button id="ppe-mask" type="button" class="choice-btn" onclick="toggleS1Ppe('mask')">
+                  <strong>Dust Mask &amp; Extraction</strong>
+                  <span>Respiratory protection from fine dust</span>
+                </button>
+                <button id="ppe-apron" type="button" class="choice-btn" onclick="toggleS1Ppe('apron')">
+                  <strong>Secured Apron &amp; Hair Tied Back</strong>
+                  <span>Prevents loose clothing snagging</span>
+                </button>
+                <button id="ppe-hoodie" type="button" class="choice-btn" onclick="toggleS1Ppe('hoodie')">
+                  <strong>Loose Hoodie Drawstrings</strong>
+                  <span>Hanging cords near headstock</span>
+                </button>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn--primary" onclick="checkS1Task1()">Verify PPE Loadout</button>
+              </div>
+              <div id="s1-t1-feedback" class="feedback"></div>
+            </div>
+
+            <!-- S1 Task 2 -->
+            <div id="s1-t2-box" class="task-box">
+              <div class="task-box__header">
+                <h3 class="task-box__title">2. Pillar Drill &amp; Machine Guard Inspection</h3>
+                <span id="s1-d2-pill" class="digit-pill">Digit 2: ?</span>
+              </div>
+              <p>
+                Inspect the pillar drill diagram below and click all <strong>4 pre-start checks</strong> to clear every workshop hazard before switching on the isolator.
+              </p>
+              <div class="diagram-frame">
+                <svg viewBox="0 0 640 220" role="img" aria-label="Pillar drill pre-start safety inspection diagram">
+                  <rect x="0" y="0" width="640" height="220" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/>
+                  <!-- Base and column -->
+                  <rect x="60" y="180" width="160" height="20" fill="var(--steel)" stroke="var(--outline)" stroke-width="2"/>
+                  <rect x="95" y="40" width="24" height="140" fill="var(--steel-light)" stroke="var(--outline)" stroke-width="2"/>
+                  <!-- Headstock -->
+                  <rect x="85" y="20" width="130" height="40" fill="var(--primary)" stroke="var(--outline)" stroke-width="2"/>
+                  <!-- Chuck and bit -->
+                  <rect x="175" y="60" width="22" height="26" fill="var(--steel)" stroke="var(--outline)" stroke-width="2"/>
+                  <line x1="186" y1="86" x2="186" y2="122" stroke="var(--outline)" stroke-width="4"/>
+                  <!-- Perspex guard -->
+                  <rect x="160" y="65" width="52" height="55" fill="var(--primary-container)" fill-opacity="0.45" stroke="var(--tertiary)" stroke-width="2" stroke-dasharray="4 3"/>
+                  <!-- Workpiece table and vice -->
+                  <rect x="125" y="135" width="105" height="14" fill="var(--steel)" stroke="var(--outline)" stroke-width="2"/>
+                  <rect x="155" y="120" width="58" height="15" fill="var(--timber-mid)" stroke="var(--outline)" stroke-width="2"/>
+                  <!-- Callout boxes -->
+                  <rect x="260" y="20" width="350" height="36" fill="var(--background)" stroke="var(--outline)" stroke-width="2"/>
+                  <text x="272" y="43" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" fill="var(--on-surface)">A. Chuck Key Removed + Clear Guard Closed</text>
+                  <line x1="212" y1="75" x2="260" y2="38" stroke="var(--tertiary)" stroke-width="2"/>
+
+                  <rect x="260" y="70" width="350" height="36" fill="var(--background)" stroke="var(--outline)" stroke-width="2"/>
+                  <text x="272" y="93" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" fill="var(--on-surface)">B. Workpiece Clamped in Machine Vice (No Gloves)</text>
+                  <line x1="213" y1="127" x2="260" y2="88" stroke="var(--tertiary)" stroke-width="2"/>
+
+                  <rect x="260" y="120" width="350" height="36" fill="var(--background)" stroke="var(--outline)" stroke-width="2"/>
+                  <text x="272" y="143" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" fill="var(--on-surface)">C. Power Cable Intact &amp; Emergency Stop Checked</text>
+
+                  <rect x="260" y="170" width="350" height="36" fill="var(--background)" stroke="var(--outline)" stroke-width="2"/>
+                  <text x="272" y="193" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" fill="var(--on-surface)">D. Dust Extraction Gate Open &amp; Bench Clear</text>
+                </svg>
+                <span class="diagram-caption">Confirm all 4 pre-start machine checks below (4 machine checks + 4 PPE items = 8 total safety clearance points).</span>
+              </div>
+              <div class="checklist">
+                <label class="check-row">
+                  <input id="s1-m1" type="checkbox" onchange="updateS1MachineCheck('m1', this.checked)">
+                  <span><strong>Guard &amp; Chuck Key:</strong> Remove chuck key immediately after tightening bit and lock the clear perspex spindle guard in place.</span>
+                </label>
+                <label class="check-row">
+                  <input id="s1-m2" type="checkbox" onchange="updateS1MachineCheck('m2', this.checked)">
+                  <span><strong>Workpiece Holding:</strong> Clamp timber securely in a machine vice or G-cramp — never hold small work by hand or wear gloves.</span>
+                </label>
+                <label class="check-row">
+                  <input id="s1-m3" type="checkbox" onchange="updateS1MachineCheck('m3', this.checked)">
+                  <span><strong>Cables &amp; Isolator:</strong> Inspect mains cable for damage and confirm the No-Volt Release (NVR) emergency stop is accessible.</span>
+                </label>
+                <label class="check-row">
+                  <input id="s1-m4" type="checkbox" onchange="updateS1MachineCheck('m4', this.checked)">
+                  <span><strong>Dust Extraction:</strong> Confirm extraction blast gate is open and extraction unit is running before machining or sanding.</span>
+                </label>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn--primary" onclick="checkS1Task2()">Confirm Machine Clearance</button>
+              </div>
+              <div id="s1-t2-feedback" class="feedback"></div>
+            </div>
+
+            <!-- S1 Task 3 -->
+            <div id="s1-t3-box" class="task-box">
+              <div class="task-box__header">
+                <h3 class="task-box__title">3. SQA Safe Working Procedures Log Book Mark</h3>
+                <span id="s1-d3-pill" class="digit-pill">Digit 3: ?</span>
+              </div>
+              <p>
+                In the National 5 Practical Activity log book, Safe Working Procedures are marked out of <strong>5</strong>. A candidate wears goggles all lesson, but the assessor has to intervene <strong>twice</strong> (once for leaving a chuck key in the chuck, once for an unclamped offcut). What mark (0–5) does the candidate receive?
+              </p>
+              <div class="choice-grid">
+                <button id="s1-q3-5" type="button" class="choice-btn" onclick="selectS1Q3(5)">
+                  <strong>5 marks</strong>
+                  <span>No reminders or interventions needed</span>
+                </button>
+                <button id="s1-q3-4" type="button" class="choice-btn" onclick="selectS1Q3(4)">
+                  <strong>4 marks</strong>
+                  <span>One reminder or intervention</span>
+                </button>
+                <button id="s1-q3-3" type="button" class="choice-btn" onclick="selectS1Q3(3)">
+                  <strong>3 marks</strong>
+                  <span>Two reminders or interventions</span>
+                </button>
+                <button id="s1-q3-2" type="button" class="choice-btn" onclick="selectS1Q3(2)">
+                  <strong>2 marks</strong>
+                  <span>Three or four reminders</span>
+                </button>
+              </div>
+              <div id="s1-t3-feedback" class="feedback"></div>
+            </div>
+
+            <!-- S1 Task 4 -->
+            <div id="s1-t4-box" class="task-box">
+              <div class="task-box__header">
+                <h3 class="task-box__title">4. Tool &amp; Machine Fault Reporting Rule</h3>
+                <span id="s1-d4-pill" class="digit-pill">Digit 4: ?</span>
+              </div>
+              <p>
+                You notice a split cable sheath on a hand-held orbital sander before use. Which numbered rule is your <strong>first</strong> mandatory action?
+              </p>
+              <div class="choice-grid">
+                <button id="s1-q4-1" type="button" class="choice-btn" onclick="selectS1Q4(1)">
+                  <strong>Rule 1: Do not plug in — isolate, label defective, and report to the teacher</strong>
+                  <span>Record the issue and repair/replacement in your log book</span>
+                </button>
+                <button id="s1-q4-2" type="button" class="choice-btn" onclick="selectS1Q4(2)">
+                  <strong>Rule 2: Wrap with masking tape and finish sanding quickly</strong>
+                  <span>Continue working to save lesson time</span>
+                </button>
+                <button id="s1-q4-3" type="button" class="choice-btn" onclick="selectS1Q4(3)">
+                  <strong>Rule 3: Put it back in the cupboard without telling anyone</strong>
+                  <span>Leave it for the next class</span>
+                </button>
+              </div>
+              <div id="s1-t4-feedback" class="feedback"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- ======================================================= -->
+        <!-- STATION 2: TOOL SETUP & ADJUSTMENT BENCH                -->
+        <!-- ======================================================= -->
+        <article id="station-view-2" class="station-card station-card--blue hidden">
+          <div class="station-head">
+            <div>
+              <span class="kicker kicker--blue">Station 02 • Tool Calibration</span>
+              <h2>Tool Setup &amp; Adjustment Bench</h2>
+              <p class="station-brief">
+                Calibrate four essential workshop tools to exact National 5 settings. Each calibrated tool reveals one digit of the 4-digit bench lock.
+              </p>
+            </div>
+            <span id="s2-status-tag" class="kicker kicker--yellow">In Progress</span>
+          </div>
+
+          <div class="task-list">
+            <!-- S2 Task 1: Mortise Gauge -->
+            <div id="s2-t1-box" class="task-box">
+              <div class="task-box__header">
+                <h3 class="task-box__title">1. Setting the Mortise Gauge for an 18 mm Rail</h3>
+                <span id="s2-d1-pill" class="digit-pill">Digit 1: ?</span>
+              </div>
+              <p>
+                Set the <strong>mortise gauge</strong> two steel pins to mark a central <strong>6 mm</strong> mortise and tenon on an <strong>18 mm</strong> thick rail (6 mm shoulder | 6 mm tenon | 6 mm shoulder). Adjust both pins measured from the stock face-edge.
+              </p>
+              <div class="diagram-frame">
+                <svg viewBox="0 0 600 170" role="img" aria-label="Interactive mortise gauge setup on 18 mm timber rail">
+                  <rect x="0" y="0" width="600" height="170" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/>
+                  <!-- Timber cross section 18mm scaled: 1mm = 10px, from y=40 to y=220 -> let's use x-axis! x=120 to x=300 (180px = 18mm) -->
+                  <rect x="140" y="45" width="180" height="90" fill="var(--timber-light)" stroke="var(--outline)" stroke-width="2"/>
+                  <!-- Stock of gauge on left face-edge -->
+                  <rect x="92" y="25" width="48" height="125" fill="var(--timber-dark)" stroke="var(--outline)" stroke-width="2"/>
+                  <text x="98" y="92" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="700" fill="var(--on-primary)">STOCK</text>
+                  <!-- Stem -->
+                  <rect x="60" y="58" width="380" height="14" fill="var(--timber-mid)" stroke="var(--outline)" stroke-width="2"/>
+                  <!-- Pin 1 & Pin 2 dynamic lines -->
+                  <line id="svg-mg-pin1" x1="200" y1="58" x2="200" y2="135" stroke="var(--secondary)" stroke-width="3"/>
+                  <line id="svg-mg-pin2" x1="260" y1="58" x2="260" y2="135" stroke="var(--tertiary)" stroke-width="3"/>
+                  <circle id="svg-mg-dot1" cx="200" cy="72" r="4" fill="var(--secondary)"/>
+                  <circle id="svg-mg-dot2" cx="260" cy="72" r="4" fill="var(--tertiary)"/>
+                  <!-- Labels -->
+                  <text x="145" y="154" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="var(--on-surface)">0 mm (Face-Edge)</text>
+                  <text x="305" y="154" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="var(--on-surface)">18 mm</text>
+                  <text id="svg-mg-readout" x="345" y="105" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="var(--on-surface)">Tenon width: 6 mm</text>
+                </svg>
+              </div>
+              <div class="control-grid">
+                <div class="range-wrap">
+                  <label class="field-label" for="s2-mg-pin1">Fixed inner pin from stock (mm)</label>
+                  <input id="s2-mg-pin1" type="range" min="2" max="14" step="1" value="4" oninput="updateMortiseGauge()">
+                  <span id="s2-mg-pin1-val" class="mono">4 mm</span>
+                </div>
+                <div class="range-wrap">
+                  <label class="field-label" for="s2-mg-pin2">Adjustable outer pin from stock (mm)</label>
+                  <input id="s2-mg-pin2" type="range" min="4" max="16" step="1" value="14" oninput="updateMortiseGauge()">
+                  <span id="s2-mg-pin2-val" class="mono">14 mm</span>
+                </div>
+                <div class="btn-row">
+                  <button type="button" class="btn btn--primary" onclick="checkS2Task1()">Lock Brass Thumbscrew</button>
+                </div>
+              </div>
+              <div id="s2-t1-feedback" class="feedback"></div>
+            </div>
+
+            <!-- S2 Task 2: Smoothing Plane -->
+            <div id="s2-t2-box" class="task-box">
+              <div class="task-box__header">
+                <h3 class="task-box__title">2. Smoothing Plane Blade Projection (Fine Shavings)</h3>
+                <span id="s2-d2-pill" class="digit-pill">Digit 2: ?</span>
+              </div>
+              <p>
+                Adjust the brass depth-adjusting nut so the smoothing plane cuts <strong>thin, continuous finishing curls</strong> without tearing the grain, then test on scrap wood. What is the maximum recommended blade projection (up to <strong>0.5 mm</strong>)?
+              </p>
+              <div class="diagram-frame">
+                <svg viewBox="0 0 600 160" role="img" aria-label="Smoothing plane sole and blade projection diagram">
+                  <rect x="0" y="0" width="600" height="160" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/>
+                  <!-- Timber surface -->
+                  <rect x="40" y="122" width="520" height="24" fill="var(--timber-light)" stroke="var(--outline)" stroke-width="2"/>
+                  <!-- Plane body -->
+                  <path d="M120 120 L120 82 L170 82 L185 52 L285 52 L310 82 L440 82 L440 120 Z" fill="var(--primary)" stroke="var(--outline)" stroke-width="2"/>
+                  <!-- Plane iron angled -->
+                  <polygon id="svg-plane-iron" points="255,30 272,30 242,122 228,122" fill="var(--steel-light)" stroke="var(--outline)" stroke-width="2"/>
+                  <!-- Brass adjuster wheel -->
+                  <circle cx="295" cy="78" r="14" fill="var(--brass)" stroke="var(--outline)" stroke-width="2"/>
+                  <!-- Curl indicator -->
+                  <path id="svg-plane-curl" d="M235 120 C215 95, 215 65, 235 55" fill="none" stroke="var(--timber-mid)" stroke-width="3"/>
+                  <text id="svg-plane-text" x="340" y="55" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="var(--on-surface)">Projection: 1.2 mm (Too deep)</text>
+                </svg>
+              </div>
+              <div class="control-grid">
+                <div class="range-wrap">
+                  <label class="field-label" for="s2-plane-depth">Blade projection below sole (mm)</label>
+                  <input id="s2-plane-depth" type="range" min="0" max="1.5" step="0.1" value="1.2" oninput="updatePlaneVisual(this.value)">
+                  <span id="s2-plane-val" class="mono">1.2 mm</span>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="s2-plane-max">Max finishing projection (mm)</label>
+                  <select id="s2-plane-max" class="input-select">
+                    <option value="">Choose max tolerance…</option>
+                    <option value="0.2">Up to 0.2 mm only</option>
+                    <option value="0.5">Up to 0.5 mm</option>
+                    <option value="2.0">Up to 2.0 mm</option>
+                    <option value="5.0">Up to 5.0 mm</option>
+                  </select>
+                </div>
+                <div class="btn-row">
+                  <button type="button" class="btn btn--primary" onclick="checkS2Task2()">Test on Scrap Wood</button>
+                </div>
+              </div>
+              <div id="s2-t2-feedback" class="feedback"></div>
+            </div>
+
+            <!-- S2 Task 3: Chisel Honing -->
+            <div id="s2-t3-box" class="task-box">
+              <div class="task-box__header">
+                <h3 class="task-box__title">3. Chisel Honing Angle (Mandatory Log Book Procedure)</h3>
+                <span id="s2-d3-pill" class="digit-pill">Digit 3: ?</span>
+              </div>
+              <p>
+                A bevel-edge chisel is ground at <strong>25°</strong>. Tilt the chisel on the oilstone to the correct <strong>honing angle</strong> to create a keen secondary micro-bevel, and remember to remove the burr on the flat back.
+              </p>
+              <div class="diagram-frame">
+                <svg viewBox="0 0 600 150" role="img" aria-label="Chisel honing angle on oilstone">
+                  <rect x="0" y="0" width="600" height="150" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/>
+                  <!-- Oilstone -->
+                  <rect x="80" y="110" width="320" height="22" fill="var(--steel)" stroke="var(--outline)" stroke-width="2"/>
+                  <!-- Baseline -->
+                  <line x1="200" y1="110" x2="420" y2="110" stroke="var(--outline)" stroke-width="1.5" stroke-dasharray="4 3"/>
+                  <!-- Rotatable chisel group -->
+                  <g id="svg-chisel-group" transform="translate(220, 110) rotate(-20)">
+                    <polygon points="0,0 130,-14 130,0" fill="var(--steel-light)" stroke="var(--outline)" stroke-width="2"/>
+                    <rect x="130" y="-18" width="90" height="22" fill="var(--timber-dark)" stroke="var(--outline)" stroke-width="2"/>
+                  </g>
+                  <text id="svg-honing-readout" x="425" y="55" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="var(--on-surface)">Honing Angle: 20°</text>
+                  <text x="425" y="80" font-family="Inter, sans-serif" font-size="12" fill="var(--on-surface-variant)">Primary bevel: 25°</text>
+                </svg>
+              </div>
+              <div class="control-grid">
+                <div class="range-wrap">
+                  <label class="field-label" for="s2-hone-angle">Chisel honing angle (degrees)</label>
+                  <input id="s2-hone-angle" type="range" min="15" max="45" step="5" value="20" oninput="updateChiselAngle(this.value)">
+                  <span id="s2-hone-val" class="mono">20°</span>
+                </div>
+                <div class="btn-row">
+                  <button type="button" class="btn btn--primary" onclick="checkS2Task3()">Hone &amp; De-burr Edge</button>
+                </div>
+              </div>
+              <div id="s2-t3-feedback" class="feedback"></div>
+            </div>
+
+            <!-- S2 Task 4: Pillar Drill Setup -->
+            <div id="s2-t4-box" class="task-box">
+              <div class="task-box__header">
+                <h3 class="task-box__title">4. Pillar Drill Bit &amp; Depth Stop Setup</h3>
+                <span id="s2-d4-pill" class="digit-pill">Digit 4: ?</span>
+              </div>
+              <p>
+                Workshop job sheet: <em>“Set up the pillar drill with a <strong>6 mm twist drill bit</strong> and set the depth stop to <strong>10 mm</strong>.”</em> Configure all three machine parameters below.
+              </p>
+              <div class="control-grid">
+                <div class="field-group">
+                  <label class="field-label" for="s2-drill-bit">Select drill bit</label>
+                  <select id="s2-drill-bit" class="input-select">
+                    <option value="">Choose drill bit…</option>
+                    <option value="6mm-twist">6 mm Twist Drill Bit</option>
+                    <option value="10mm-twist">10 mm Twist Drill Bit</option>
+                    <option value="20mm-flat">20 mm Flat / Spade Bit</option>
+                    <option value="countersink">Rose Countersink Bit</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="s2-drill-depth">Depth stop collar (mm)</label>
+                  <input id="s2-drill-depth" class="input-number" type="number" min="0" max="50" placeholder="e.g. 10">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="s2-drill-clamp">Workpiece holding</label>
+                  <select id="s2-drill-clamp" class="input-select">
+                    <option value="">Choose holding method…</option>
+                    <option value="vice">Clamped in machine vice on table</option>
+                    <option value="hand">Held tightly by hand with gloves</option>
+                  </select>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn--primary" onclick="checkS2Task4()">Verify Drill Setup</button>
+              </div>
+              <div id="s2-t4-feedback" class="feedback"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- ======================================================= -->
+        <!-- STATION 3: BLUEPRINT & CUTTING LIST DECODER             -->
+        <!-- ======================================================= -->
+        <article id="station-view-3" class="station-card station-card--yellow hidden">
+          <div class="station-head">
+            <div>
+              <span class="kicker">Station 03 • Technical Drawings</span>
+              <h2>Blueprint &amp; Cutting List Decoder</h2>
+              <p class="station-brief">
+                Interpret BSI drawing conventions, third-angle orthographic projection, face-side/face-edge datum marks, National 5 tolerances, and sawing allowances.
+              </p>
+            </div>
+            <span id="s3-status-tag" class="kicker kicker--yellow">In Progress</span>
+          </div>
+
+          <!-- Orthographic Reference SVG -->
+          <div class="diagram-frame" style="margin-bottom: var(--space-lg);">
+            <svg viewBox="0 0 640 240" role="img" aria-label="Third-angle orthographic projection blueprint with BSI line conventions and datum marks">
+              <rect x="0" y="0" width="640" height="240" fill="var(--background)" stroke="var(--outline)" stroke-width="2"/>
+              <!-- Grid background lines -->
+              <line x1="20" y1="110" x2="430" y2="110" stroke="var(--outline-variant)" stroke-width="1"/>
+              <line x1="250" y1="15" x2="250" y2="225" stroke="var(--outline-variant)" stroke-width="1"/>
+
+              <!-- PLAN VIEW (Top Left) -->
+              <text x="35" y="28" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="700" fill="var(--tertiary)">PLAN (LOOKING DOWN)</text>
+              <rect x="45" y="40" width="170" height="44" fill="var(--timber-light)" stroke="var(--outline)" stroke-width="2.5"/>
+              <!-- Centre line (chain) -->
+              <line x1="35" y1="62" x2="225" y2="62" stroke="var(--tertiary)" stroke-width="1.5" stroke-dasharray="14 4 3 4"/>
+              <!-- Circle hole in plan -->
+              <circle cx="130" cy="62" r="12" fill="var(--background)" stroke="var(--outline)" stroke-width="2"/>
+              <text x="150" y="54" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="var(--on-surface)">Ø24</text>
+
+              <!-- FRONT ELEVATION (Bottom Left) -->
+              <text x="35" y="130" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="700" fill="var(--tertiary)">FRONT ELEVATION</text>
+              <rect x="45" y="142" width="170" height="54" fill="var(--timber-light)" stroke="var(--outline)" stroke-width="2.5"/>
+              <!-- Hidden detail lines for through hole -->
+              <line x1="118" y1="142" x2="118" y2="196" stroke="var(--secondary)" stroke-width="2" stroke-dasharray="5 4"/>
+              <line x1="142" y1="142" x2="142" y2="196" stroke="var(--secondary)" stroke-width="2" stroke-dasharray="5 4"/>
+              <!-- Face-side & face-edge marks -->
+              <path d="M58 160 C66 154, 72 174, 62 178" fill="none" stroke="var(--outline)" stroke-width="2"/>
+              <polygon points="88,142 96,154 80,154" fill="none" stroke="var(--outline)" stroke-width="2"/>
+              <text x="45" y="216" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="var(--on-surface)">Length: 180 mm (±1 mm)</text>
+
+              <!-- END ELEVATION (Bottom Right) -->
+              <text x="275" y="130" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="700" fill="var(--tertiary)">END ELEVATION</text>
+              <rect x="285" y="142" width="70" height="54" fill="var(--timber-light)" stroke="var(--outline)" stroke-width="2.5"/>
+              <line x1="320" y1="134" x2="320" y2="204" stroke="var(--tertiary)" stroke-width="1.5" stroke-dasharray="14 4 3 4"/>
+
+              <!-- 3RD ANGLE SYMBOL & KEY (Top Right) -->
+              <rect x="445" y="20" width="180" height="198" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/>
+              <text x="457" y="42" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="700" fill="var(--on-surface)">BSI SYMBOLS KEY</text>
+              <!-- 3rd angle symbol: circle left, frustum right -->
+              <circle cx="482" cy="74" r="14" fill="none" stroke="var(--outline)" stroke-width="2"/>
+              <circle cx="482" cy="74" r="7" fill="none" stroke="var(--outline)" stroke-width="2"/>
+              <polygon points="512,67 548,60 548,88 512,81" fill="none" stroke="var(--outline)" stroke-width="2"/>
+              <text x="457" y="106" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--on-surface-variant)">Projection symbol</text>
+
+              <line x1="457" y1="128" x2="505" y2="128" stroke="var(--secondary)" stroke-width="2" stroke-dasharray="5 4"/>
+              <text x="513" y="132" font-family="Inter, sans-serif" font-size="11" fill="var(--on-surface)">Dashed line</text>
+
+              <line x1="457" y1="154" x2="505" y2="154" stroke="var(--tertiary)" stroke-width="1.5" stroke-dasharray="14 4 3 4"/>
+              <text x="513" y="158" font-family="Inter, sans-serif" font-size="11" fill="var(--on-surface)">Chain line</text>
+
+              <text x="457" y="185" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="var(--on-surface)">Ø = Diameter   R = Radius</text>
+              <text x="457" y="205" font-family="JetBrains Mono, monospace" font-size="11" fill="var(--on-surface-variant)">Face-side / Face-edge</text>
+            </svg>
+            <span class="diagram-caption">BSI BS 8888 Workshop Orthographic Drawing: Plan above Front Elevation, End Elevation to the right.</span>
+          </div>
+
+          <div class="task-list">
+            <!-- S3 Task 1 -->
+            <div id="s3-t1-box" class="task-box">
+              <div class="task-box__header">
+                <h3 class="task-box__title">1. BSI Projection &amp; Line Conventions</h3>
+                <span id="s3-d1-pill" class="digit-pill">Digit 1: ?</span>
+              </div>
+              <div class="control-grid">
+                <div class="field-group">
+                  <label class="field-label" for="s3-proj">Orthographic projection used</label>
+                  <select id="s3-proj" class="input-select">
+                    <option value="">Choose projection…</option>
+                    <option value="1st">1st-Angle Projection</option>
+                    <option value="3rd">3rd-Angle Projection</option>
+                    <option value="isometric">Isometric Pictorial</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="s3-dashed">Thin dashed lines represent</label>
+                  <select id="s3-dashed" class="input-select">
+                    <option value="">Choose meaning…</option>
+                    <option value="hidden">Hidden detail (e.g. internal hole)</option>
+                    <option value="centre">Centre line of circle</option>
+                    <option value="cutting">Sawing waste line</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="s3-chain">Long-short chain lines represent</label>
+                  <select id="s3-chain" class="input-select">
+                    <option value="">Choose meaning…</option>
+                    <option value="centre">Centre lines / axes of symmetry</option>
+                    <option value="outline">Visible outer edges</option>
+                    <option value="hidden">Hidden detail</option>
+                  </select>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn--primary" onclick="checkS3Task1()">Decode Drawing Conventions</button>
+              </div>
+              <div id="s3-t1-feedback" class="feedback"></div>
+            </div>
+
+            <!-- S3 Task 2 -->
+            <div id="s3-t2-box" class="task-box">
+              <div class="task-box__header">
+                <h3 class="task-box__title">2. Face-Side &amp; Face-Edge Datum Marks</h3>
+                <span id="s3-d2-pill" class="digit-pill">Digit 2: ?</span>
+              </div>
+              <p>
+                After planing a length of timber flat and square, you pencil a <strong>face-side mark</strong> on the widest true face and a <strong>face-edge mark</strong> pointing to it on the adjacent true edge. Why are these <strong>2</strong> datum surfaces essential?
+              </p>
+              <div class="choice-grid">
+                <button id="s3-q2-a" type="button" class="choice-btn" onclick="selectS3Q2('a')">
+                  <strong>Reference datums for try-square &amp; marking gauge</strong>
+                  <span>All measurements and lines are taken from these 2 true surfaces so joints stay square</span>
+                </button>
+                <button id="s3-q2-b" type="button" class="choice-btn" onclick="selectS3Q2('b')">
+                  <strong>Decorative wood-turning pattern</strong>
+                  <span>Indicates where varnish should be applied last</span>
+                </button>
+                <button id="s3-q2-c" type="button" class="choice-btn" onclick="selectS3Q2('c')">
+                  <strong>Timber defect markers</strong>
+                  <span>Marks knots that must be chiselled out before assembly</span>
+                </button>
+              </div>
+              <div id="s3-t2-feedback" class="feedback"></div>
+            </div>
+
+            <!-- S3 Task 3 -->
+            <div id="s3-t3-box" class="task-box">
+              <div class="task-box__header">
+                <h3 class="task-box__title">3. National 5 Accuracy Tolerance</h3>
+                <span id="s3-d3-pill" class="digit-pill">Digit 3: ?</span>
+              </div>
+              <p>
+                National 4 Practical Woodworking specifies a ±2 mm accuracy standard. What is the stricter <strong>National 5</strong> dimensional tolerance?
+              </p>
+              <div class="choice-grid">
+                <button id="s3-q3-2" type="button" class="choice-btn" onclick="selectS3Q3(2)">
+                  <strong>±2 mm</strong>
+                  <span>Same as National 4</span>
+                </button>
+                <button id="s3-q3-1" type="button" class="choice-btn" onclick="selectS3Q3(1)">
+                  <strong>±1 mm</strong>
+                  <span>Stricter National 5 standard</span>
+                </button>
+                <button id="s3-q3-5" type="button" class="choice-btn" onclick="selectS3Q3(5)">
+                  <strong>±5 mm</strong>
+                  <span>Rough sawn margin</span>
+                </button>
+              </div>
+              <div id="s3-t3-feedback" class="feedback"></div>
+            </div>
+
+            <!-- S3 Task 4 -->
+            <div id="s3-t4-box" class="task-box">
+              <div class="task-box__header">
+                <h3 class="task-box__title">4. Cutting List Calculator (3 mm Sawing Waste Allowance)</h3>
+                <span id="s3-d4-pill" class="digit-pill">Digit 4: ?</span>
+              </div>
+              <p>
+                Add the standard <strong>3 mm sawing waste allowance</strong> to each finished length to calculate the rough-cut cutting list dimensions:
+              </p>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Part</th>
+                    <th>Qty</th>
+                    <th class="num">Finished Length (mm)</th>
+                    <th class="num">Waste Allowance</th>
+                    <th>Rough Cutting Length (mm)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Frame Stile</td>
+                    <td>2</td>
+                    <td class="num">240</td>
+                    <td class="num">+ 3 mm</td>
+                    <td>
+                      <label class="field-label" for="s3-cut-1" style="position:absolute;left:-9999px;">Frame stile rough length in mm</label>
+                      <input id="s3-cut-1" class="input-number" type="number" placeholder="mm">
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Frame Rail</td>
+                    <td>2</td>
+                    <td class="num">180</td>
+                    <td class="num">+ 3 mm</td>
+                    <td>
+                      <label class="field-label" for="s3-cut-2" style="position:absolute;left:-9999px;">Frame rail rough length in mm</label>
+                      <input id="s3-cut-2" class="input-number" type="number" placeholder="mm">
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Centre Divider</td>
+                    <td>1</td>
+                    <td class="num">120</td>
+                    <td class="num">+ 3 mm</td>
+                    <td>
+                      <label class="field-label" for="s3-cut-3" style="position:absolute;left:-9999px;">Centre divider rough length in mm</label>
+                      <input id="s3-cut-3" class="input-number" type="number" placeholder="mm">
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="btn-row">
+                <button type="button" class="btn btn--primary" onclick="checkS3Task4()">Verify Cutting List</button>
+              </div>
+              <div id="s3-t4-feedback" class="feedback"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- ======================================================= -->
+        <!-- STATION 4: TIMBER, SHEET MATERIALS & SUSTAINABILITY       -->
+        <!-- ======================================================= -->
+        <article id="station-view-4" class="station-card station-card--black hidden">
+          <div class="station-head">
+            <div>
+              <span class="kicker kicker--yellow">Station 04 • Materials Vault</span>
+              <h2>Timber, Sheet Materials &amp; Sustainability</h2>
+              <p class="station-brief">
+                Classify natural timbers and manufactured boards, identify timber defects, and apply FSC forestry and waste-minimisation principles.
+              </p>
+            </div>
+            <span id="s4-status-tag" class="kicker kicker--yellow">In Progress</span>
+          </div>
+
+          <div class="task-list">
+            <!-- S4 Task 1: Material Classifier -->
+            <div id="s4-t1-box" class="task-box">
+              <div class="task-box__header">
+                <h3 class="task-box__title">1. Softwoods, Hardwoods &amp; Manufactured Boards</h3>
+                <span id="s4-d1-pill" class="digit-pill">Digit 1: ?</span>
+              </div>
+              <p>
+                Classify all six SQA National 5 workshop materials correctly. Remember: softwoods come from coniferous trees, hardwoods from broad-leaved deciduous trees, and there are <strong>4</strong> main manufactured boards in the specification (plywood, MDF, chipboard, blockboard).
+              </p>
+              <div class="control-grid">
+                <div class="field-group">
+                  <label class="field-label" for="s4-mat-1">Red Pine / White Pine</label>
+                  <select id="s4-mat-1" class="input-select">
+                    <option value="">Classify…</option>
+                    <option value="softwood">Softwood</option>
+                    <option value="hardwood">Hardwood</option>
+                    <option value="board">Manufactured Board</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="s4-mat-2">European Oak</label>
+                  <select id="s4-mat-2" class="input-select">
+                    <option value="">Classify…</option>
+                    <option value="softwood">Softwood</option>
+                    <option value="hardwood">Hardwood</option>
+                    <option value="board">Manufactured Board</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="s4-mat-3">Larch &amp; Cedar</label>
+                  <select id="s4-mat-3" class="input-select">
+                    <option value="">Classify…</option>
+                    <option value="softwood">Softwood</option>
+                    <option value="hardwood">Hardwood</option>
+                    <option value="board">Manufactured Board</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="s4-mat-4">Ash &amp; Beech</label>
+                  <select id="s4-mat-4" class="input-select">
+                    <option value="">Classify…</option>
+                    <option value="softwood">Softwood</option>
+                    <option value="hardwood">Hardwood</option>
+                    <option value="board">Manufactured Board</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="s4-mat-5">Chipboard (Particle Board)</label>
+                  <select id="s4-mat-5" class="input-select">
+                    <option value="">Classify…</option>
+                    <option value="softwood">Softwood</option>
+                    <option value="hardwood">Hardwood</option>
+                    <option value="board">Manufactured Board</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="s4-mat-6">Blockboard (Softwood Strip Core)</label>
+                  <select id="s4-mat-6" class="input-select">
+                    <option value="">Classify…</option>
+                    <option value="softwood">Softwood</option>
+                    <option value="hardwood">Hardwood</option>
+                    <option value="board">Manufactured Board</option>
+                  </select>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn--primary" onclick="checkS4Task1()">Verify Classification</button>
+              </div>
+              <div id="s4-t1-feedback" class="feedback"></div>
+            </div>
+
+            <!-- S4 Task 2: Timber Defects -->
+            <div id="s4-t2-box" class="task-box">
+              <div class="task-box__header">
+                <h3 class="task-box__title">2. Timber Defect Inspector</h3>
+                <span id="s4-d2-pill" class="digit-pill">Digit 2: ?</span>
+              </div>
+              <p>
+                Inspect the 4 numbered timber specimens below. Select which specimen number shows <strong>Cupping</strong> (warping across the board width caused by uneven moisture loss).
+              </p>
+              <div class="diagram-frame">
+                <svg viewBox="0 0 640 160" role="img" aria-label="Four timber defect specimens: 1 Dead Knot, 2 Cupping, 3 End Split, 4 Wane">
+                  <!-- Specimen 1: Dead Knot -->
+                  <rect x="16" y="16" width="142" height="128" fill="var(--background)" stroke="var(--outline)" stroke-width="2"/>
+                  <text x="26" y="36" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700" fill="var(--on-surface)">#1</text>
+                  <rect x="28" y="48" width="118" height="60" fill="var(--timber-light)" stroke="var(--outline)" stroke-width="2"/>
+                  <circle cx="87" cy="78" r="14" fill="var(--timber-dark)" stroke="var(--outline)" stroke-width="2.5"/>
+                  <text x="26" y="132" font-family="Inter, sans-serif" font-size="11" fill="var(--on-surface-variant)">Loose dark ring</text>
+
+                  <!-- Specimen 2: Cupping -->
+                  <rect x="172" y="16" width="142" height="128" fill="var(--background)" stroke="var(--outline)" stroke-width="2"/>
+                  <text x="182" y="36" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700" fill="var(--on-surface)">#2</text>
+                  <path d="M186 74 Q243 102 300 74 L300 94 Q243 122 186 94 Z" fill="var(--timber-light)" stroke="var(--outline)" stroke-width="2"/>
+                  <line x1="186" y1="68" x2="300" y2="68" stroke="var(--tertiary)" stroke-width="1.5" stroke-dasharray="4 3"/>
+                  <text x="182" y="132" font-family="Inter, sans-serif" font-size="11" fill="var(--on-surface-variant)">Curved across width</text>
+
+                  <!-- Specimen 3: End Split -->
+                  <rect x="328" y="16" width="142" height="128" fill="var(--background)" stroke="var(--outline)" stroke-width="2"/>
+                  <text x="338" y="36" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700" fill="var(--on-surface)">#3</text>
+                  <rect x="340" y="48" width="118" height="60" fill="var(--timber-light)" stroke="var(--outline)" stroke-width="2"/>
+                  <polyline points="458,78 424,74 402,82 385,78" fill="none" stroke="var(--error)" stroke-width="2.5"/>
+                  <text x="338" y="132" font-family="Inter, sans-serif" font-size="11" fill="var(--on-surface-variant)">Crack at board end</text>
+
+                  <!-- Specimen 4: Wane -->
+                  <rect x="484" y="16" width="142" height="128" fill="var(--background)" stroke="var(--outline)" stroke-width="2"/>
+                  <text x="494" y="36" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700" fill="var(--on-surface)">#4</text>
+                  <polygon points="496,48 594,48 614,68 614,108 496,108" fill="var(--timber-light)" stroke="var(--outline)" stroke-width="2"/>
+                  <line x1="594" y1="48" x2="614" y2="68" stroke="var(--timber-dark)" stroke-width="5"/>
+                  <text x="494" y="132" font-family="Inter, sans-serif" font-size="11" fill="var(--on-surface-variant)">Bark on bevelled edge</text>
+                </svg>
+              </div>
+              <div class="choice-grid">
+                <button id="s4-def-1" type="button" class="choice-btn" onclick="selectS4Defect(1)"><strong>Specimen #1</strong><span>Dead knot</span></button>
+                <button id="s4-def-2" type="button" class="choice-btn" onclick="selectS4Defect(2)"><strong>Specimen #2</strong><span>Cupping (Warping)</span></button>
+                <button id="s4-def-3" type="button" class="choice-btn" onclick="selectS4Defect(3)"><strong>Specimen #3</strong><span>End split / check</span></button>
+                <button id="s4-def-4" type="button" class="choice-btn" onclick="selectS4Defect(4)"><strong>Specimen #4</strong><span>Wane</span></button>
+              </div>
+              <div id="s4-t2-feedback" class="feedback"></div>
+            </div>
+
+            <!-- S4 Task 3: FSC & Waste Minimisation -->
+            <div id="s4-t3-box" class="task-box">
+              <div class="task-box__header">
+                <h3 class="task-box__title">3. FSC Certification &amp; Sheet Waste Minimisation</h3>
+                <span id="s4-d3-pill" class="digit-pill">Digit 3: ?</span>
+              </div>
+              <div class="control-grid">
+                <div class="field-group">
+                  <label class="field-label" for="s4-fsc">What does the 3-letter FSC mark certify?</label>
+                  <select id="s4-fsc" class="input-select">
+                    <option value="">Choose meaning…</option>
+                    <option value="forest">Forest Stewardship Council — responsibly managed, replanted forests</option>
+                    <option value="fire">Fire Standard Coating — flameproof lacquer</option>
+                    <option value="finish">Fine Sanded Grade — pre-finished board</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="s4-nesting">Best sheet cutting layout to minimise waste</label>
+                  <select id="s4-nesting" class="input-select">
+                    <option value="">Choose strategy…</option>
+                    <option value="nest">Nest templates tightly along one datum edge with 3 mm saw kerf</option>
+                    <option value="centre">Cut small shapes from the middle of a fresh full sheet</option>
+                  </select>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn--primary" onclick="checkS4Task3()">Confirm Sustainability Check</button>
+              </div>
+              <div id="s4-t3-feedback" class="feedback"></div>
+            </div>
+
+            <!-- S4 Task 4: Plywood & MDF -->
+            <div id="s4-t4-box" class="task-box">
+              <div class="task-box__header">
+                <h3 class="task-box__title">4. Sheet Material Construction &amp; Dust Safety</h3>
+                <span id="s4-d4-pill" class="digit-pill">Digit 4: ?</span>
+              </div>
+              <p>
+                Identify both manufactured boards below: one is built from an odd number of cross-banded veneers (such as <strong>5-ply</strong>) for high dimensional stability; the other produces ultra-fine formaldehyde-resin dust requiring extraction and a dust mask.
+              </p>
+              <div class="control-grid">
+                <div class="field-group">
+                  <label class="field-label" for="s4-ply">Odd-numbered cross-banded veneers (e.g. 5-ply)</label>
+                  <select id="s4-ply" class="input-select">
+                    <option value="">Choose board…</option>
+                    <option value="plywood">Plywood</option>
+                    <option value="chipboard">Chipboard</option>
+                    <option value="mdf">MDF</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="s4-mdf">Smooth fibre board with fine hazardous resin dust</label>
+                  <select id="s4-mdf" class="input-select">
+                    <option value="">Choose board…</option>
+                    <option value="mdf">MDF (Medium Density Fibreboard)</option>
+                    <option value="blockboard">Blockboard</option>
+                    <option value="larch">Larch</option>
+                  </select>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn--primary" onclick="checkS4Task4()">Verify Sheet Properties</button>
+              </div>
+              <div id="s4-t4-feedback" class="feedback"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- ======================================================= -->
+        <!-- STATION 5: COMPLEX JOINTING & PROBLEM-SOLVING FINALE    -->
+        <!-- ======================================================= -->
+        <article id="station-view-5" class="station-card station-card--red hidden">
+          <div class="station-head">
+            <div>
+              <span class="kicker">Station 05 • Joinery Finale</span>
+              <h2>Complex Jointing &amp; Problem-Solving</h2>
+              <p class="station-brief">
+                Identify National 5 flat-frame and carcase joints, sequence dry-cramping, balance equal diagonals to square a frame, and apply workshop problem-solving.
+              </p>
+            </div>
+            <span id="s5-status-tag" class="kicker kicker--yellow">In Progress</span>
+          </div>
+
+          <div class="task-list">
+            <!-- S5 Task 1: Joint Identification -->
+            <div id="s5-t1-box" class="task-box">
+              <div class="task-box__header">
+                <h3 class="task-box__title">1. National 5 Joinery Recognition</h3>
+                <span id="s5-d1-pill" class="digit-pill">Digit 1: ?</span>
+              </div>
+              <p>
+                Match each joint diagram (#1–#5) to its correct name. Note which numbered diagram is the <strong>Stopped Housing</strong> joint (trench stops short so it is hidden from the front edge).
+              </p>
+              <div class="diagram-frame">
+                <svg viewBox="0 0 650 155" role="img" aria-label="Five National 5 woodworking joints: 1 Haunched Mortise and Tenon, 2 Dovetail Halving, 3 Stopped Housing, 4 Corner Rebate, 5 Dowel Joint">
+                  <!-- 1: Haunched M&T -->
+                  <rect x="8" y="10" width="120" height="135" fill="var(--background)" stroke="var(--outline)" stroke-width="2"/>
+                  <text x="16" y="28" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="700" fill="var(--on-surface)">Joint #1</text>
+                  <rect x="24" y="40" width="32" height="80" fill="var(--timber-light)" stroke="var(--outline)" stroke-width="2"/>
+                  <rect x="56" y="40" width="52" height="32" fill="var(--timber-mid)" stroke="var(--outline)" stroke-width="2"/>
+                  <rect x="34" y="40" width="22" height="10" fill="var(--timber-dark)" stroke="var(--outline)" stroke-width="1.5"/>
+                  <rect x="34" y="50" width="22" height="16" fill="var(--timber-dark)" stroke="var(--outline)" stroke-width="1.5"/>
+                  <text x="16" y="136" font-family="Inter, sans-serif" font-size="10" fill="var(--on-surface-variant)">Step prevents twist</text>
+
+                  <!-- 2: Dovetail Halving -->
+                  <rect x="136" y="10" width="120" height="135" fill="var(--background)" stroke="var(--outline)" stroke-width="2"/>
+                  <text x="144" y="28" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="700" fill="var(--on-surface)">Joint #2</text>
+                  <rect x="150" y="42" width="92" height="28" fill="var(--timber-light)" stroke="var(--outline)" stroke-width="2"/>
+                  <polygon points="184,42 208,42 202,70 190,70" fill="var(--timber-mid)" stroke="var(--outline)" stroke-width="2"/>
+                  <rect x="184" y="70" width="24" height="50" fill="var(--timber-mid)" stroke="var(--outline)" stroke-width="2"/>
+                  <text x="144" y="136" font-family="Inter, sans-serif" font-size="10" fill="var(--on-surface-variant)">Resists pull tension</text>
+
+                  <!-- 3: Stopped Housing -->
+                  <rect x="264" y="10" width="120" height="135" fill="var(--background)" stroke="var(--outline)" stroke-width="2"/>
+                  <text x="272" y="28" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="700" fill="var(--on-surface)">Joint #3</text>
+                  <rect x="280" y="38" width="26" height="82" fill="var(--timber-light)" stroke="var(--outline)" stroke-width="2"/>
+                  <rect x="288" y="68" width="18" height="18" fill="var(--timber-dark)" stroke="var(--outline)" stroke-width="1.5"/>
+                  <rect x="306" y="68" width="62" height="18" fill="var(--timber-mid)" stroke="var(--outline)" stroke-width="2"/>
+                  <text x="272" y="136" font-family="Inter, sans-serif" font-size="10" fill="var(--on-surface-variant)">Hidden front shelf</text>
+
+                  <!-- 4: Corner Rebate -->
+                  <rect x="392" y="10" width="120" height="135" fill="var(--background)" stroke="var(--outline)" stroke-width="2"/>
+                  <text x="400" y="28" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="700" fill="var(--on-surface)">Joint #4</text>
+                  <polygon points="410,42 486,42 486,64 432,64 432,54 410,54" fill="var(--timber-light)" stroke="var(--outline)" stroke-width="2"/>
+                  <rect x="410" y="54" width="22" height="64" fill="var(--timber-mid)" stroke="var(--outline)" stroke-width="2"/>
+                  <text x="400" y="136" font-family="Inter, sans-serif" font-size="10" fill="var(--on-surface-variant)">Stepped carcase corner</text>
+
+                  <!-- 5: Dowel Joint -->
+                  <rect x="520" y="10" width="122" height="135" fill="var(--background)" stroke="var(--outline)" stroke-width="2"/>
+                  <text x="528" y="28" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="700" fill="var(--on-surface)">Joint #5</text>
+                  <rect x="536" y="42" width="32" height="78" fill="var(--timber-light)" stroke="var(--outline)" stroke-width="2"/>
+                  <rect x="568" y="46" width="58" height="34" fill="var(--timber-mid)" stroke="var(--outline)" stroke-width="2"/>
+                  <rect x="554" y="56" width="28" height="8" rx="2" fill="var(--timber-dark)" stroke="var(--outline)" stroke-width="1.5"/>
+                  <text x="528" y="136" font-family="Inter, sans-serif" font-size="10" fill="var(--on-surface-variant)">Fluted peg + PVA</text>
+                </svg>
+              </div>
+              <div class="control-grid">
+                <div class="field-group">
+                  <label class="field-label" for="s5-j1">Joint #1</label>
+                  <select id="s5-j1" class="input-select">
+                    <option value="">Select name…</option>
+                    <option value="haunched">Haunched Mortise &amp; Tenon</option>
+                    <option value="dovetail">Dovetail Halving</option>
+                    <option value="stopped">Stopped Housing</option>
+                    <option value="rebate">Corner Rebate</option>
+                    <option value="dowel">Dowel Joint</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="s5-j2">Joint #2</label>
+                  <select id="s5-j2" class="input-select">
+                    <option value="">Select name…</option>
+                    <option value="haunched">Haunched Mortise &amp; Tenon</option>
+                    <option value="dovetail">Dovetail Halving</option>
+                    <option value="stopped">Stopped Housing</option>
+                    <option value="rebate">Corner Rebate</option>
+                    <option value="dowel">Dowel Joint</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="s5-j3">Joint #3</label>
+                  <select id="s5-j3" class="input-select">
+                    <option value="">Select name…</option>
+                    <option value="haunched">Haunched Mortise &amp; Tenon</option>
+                    <option value="dovetail">Dovetail Halving</option>
+                    <option value="stopped">Stopped Housing</option>
+                    <option value="rebate">Corner Rebate</option>
+                    <option value="dowel">Dowel Joint</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="s5-j4">Joint #4</label>
+                  <select id="s5-j4" class="input-select">
+                    <option value="">Select name…</option>
+                    <option value="haunched">Haunched Mortise &amp; Tenon</option>
+                    <option value="dovetail">Dovetail Halving</option>
+                    <option value="stopped">Stopped Housing</option>
+                    <option value="rebate">Corner Rebate</option>
+                    <option value="dowel">Dowel Joint</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="s5-j5">Joint #5</label>
+                  <select id="s5-j5" class="input-select">
+                    <option value="">Select name…</option>
+                    <option value="haunched">Haunched Mortise &amp; Tenon</option>
+                    <option value="dovetail">Dovetail Halving</option>
+                    <option value="stopped">Stopped Housing</option>
+                    <option value="rebate">Corner Rebate</option>
+                    <option value="dowel">Dowel Joint</option>
+                  </select>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn--primary" onclick="checkS5Task1()">Verify Joint Names</button>
+              </div>
+              <div id="s5-t1-feedback" class="feedback"></div>
+            </div>
+
+            <!-- S5 Task 2: Dry-Cramping -->
+            <div id="s5-t2-box" class="task-box">
+              <div class="task-box__header">
+                <h3 class="task-box__title">2. Dry-Cramping Assembly Check</h3>
+                <span id="s5-d2-pill" class="digit-pill">Digit 2: ?</span>
+              </div>
+              <p>
+                Before gluing with PVA, you carry out a <strong>dry-cramping</strong> trial using sash cramps. Toggle ON the <strong>2 essential checks</strong> and avoid damaging practices.
+              </p>
+              <div class="choice-grid">
+                <button id="dry-pads" type="button" class="choice-btn" onclick="toggleS5Dry('pads')">
+                  <strong>Use Scrap Wood Cramp Pads</strong>
+                  <span>Protects softwood faces from cramp jaw bruising</span>
+                </button>
+                <button id="dry-fit" type="button" class="choice-btn" onclick="toggleS5Dry('fit')">
+                  <strong>Test Dry Fit &amp; Pull Joints Tight</strong>
+                  <span>Ensures shoulders close cleanly before glue sets</span>
+                </button>
+                <button id="dry-varnish" type="button" class="choice-btn" onclick="toggleS5Dry('varnish')">
+                  <strong>Varnish Inside the Mortise First</strong>
+                  <span>Seals joint faces prior to PVA bonding</span>
+                </button>
+                <button id="dry-raw" type="button" class="choice-btn" onclick="toggleS5Dry('raw')">
+                  <strong>Clamp Metal Jaws Directly on Timber</strong>
+                  <span>Maximum pressure without scrap blocks</span>
+                </button>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn--primary" onclick="checkS5Task2()">Confirm Dry-Cramp Plan</button>
+              </div>
+              <div id="s5-t2-feedback" class="feedback"></div>
+            </div>
+
+            <!-- S5 Task 3: Equal Diagonals Squareness Check -->
+            <div id="s5-t3-box" class="task-box">
+              <div class="task-box__header">
+                <h3 class="task-box__title">3. Equal Diagonals Squareness Simulator</h3>
+                <span id="s5-d3-pill" class="digit-pill">Digit 3: ?</span>
+              </div>
+              <p>
+                A cramped 600 × 400 mm frame currently has unequal diagonals (out of square!). Nudge the sash cramp skew until <strong>Diagonal AC equals Diagonal BD</strong> (difference = <strong>0 mm</strong>).
+              </p>
+              <div class="diagram-frame">
+                <svg viewBox="0 0 600 180" role="img" aria-label="Equal diagonals squareness check on a cramped rectangular frame">
+                  <rect x="0" y="0" width="600" height="180" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/>
+                  <!-- Dynamic skewed polygon -->
+                  <polygon id="svg-diag-frame" points="160,30 440,30 456,150 176,150" fill="none" stroke="var(--timber-dark)" stroke-width="10"/>
+                  <line id="svg-diag-ac" x1="160" y1="30" x2="456" y2="150" stroke="var(--tertiary)" stroke-width="2.5" stroke-dasharray="6 4"/>
+                  <line id="svg-diag-bd" x1="440" y1="30" x2="176" y2="150" stroke="var(--secondary)" stroke-width="2.5" stroke-dasharray="6 4"/>
+                  <text x="136" y="28" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" fill="var(--on-surface)">A</text>
+                  <text x="454" y="28" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" fill="var(--on-surface)">B</text>
+                  <text x="468" y="156" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" fill="var(--on-surface)">C</text>
+                  <text x="148" y="156" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" fill="var(--on-surface)">D</text>
+                </svg>
+                <div class="readout-bar">
+                  <span id="diag-ac-text">AC: 729 mm</span>
+                  <span id="diag-bd-text">BD: 713 mm</span>
+                  <span id="diag-diff-text">Difference: 16 mm</span>
+                </div>
+              </div>
+              <div class="control-grid">
+                <div class="range-wrap">
+                  <label class="field-label" for="s5-skew-slider">Adjust sash cramp skew</label>
+                  <input id="s5-skew-slider" type="range" min="-16" max="16" step="2" value="16" oninput="updateDiagonalSkew(this.value)">
+                </div>
+                <div class="btn-row">
+                  <button type="button" class="btn btn--primary" onclick="checkS5Task3()">Lock Square Frame</button>
+                </div>
+              </div>
+              <div id="s5-t3-feedback" class="feedback"></div>
+            </div>
+
+            <!-- S5 Task 4: Practical Problem-Solving & Creativity -->
+            <div id="s5-t4-box" class="task-box">
+              <div class="task-box__header">
+                <h3 class="task-box__title">4. Practical Problem-Solving &amp; Creativity</h3>
+                <span id="s5-d4-pill" class="digit-pill">Digit 4: ?</span>
+              </div>
+              <p>
+                A rail tenon measures 1.5 mm narrower than its mortise (exceeding the N5 <strong>±1 mm</strong> tolerance). Which workshop decision maintains structural strength and National 5 craftsmanship?
+              </p>
+              <div class="choice-grid">
+                <button id="s5-q4-a" type="button" class="choice-btn" onclick="selectS5Q4('a')">
+                  <strong>Remake the rail (or veneer-pack/wedge cleanly) to within ±1 mm</strong>
+                  <span>Plus add a subtle chamfered edge or contrasting dowel for practical creativity</span>
+                </button>
+                <button id="s5-q4-b" type="button" class="choice-btn" onclick="selectS5Q4('b')">
+                  <strong>Fill the loose 1.5 mm gap with PVA glue only</strong>
+                  <span>Wait for adhesive to bridge the gap</span>
+                </button>
+                <button id="s5-q4-c" type="button" class="choice-btn" onclick="selectS5Q4('c')">
+                  <strong>Drive a thick nail without pre-drilling</strong>
+                  <span>Force the tenon tight with a claw hammer</span>
+                </button>
+              </div>
+              <div id="s5-t4-feedback" class="feedback"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- ======================================================= -->
+        <!-- STATION 6: PRACTICAL EXTENSION CHECKPOINT & CERTIFICATE -->
+        <!-- ======================================================= -->
+        <article id="station-view-6" class="station-card station-card--positive hidden">
+          <div id="checkpoint-stage">
+            <div class="station-head no-print">
+              <div>
+                <span class="kicker kicker--positive">Practical Extension Checkpoint</span>
+                <h2>Physical Bench Check &amp; Teacher Sign-Off</h2>
+                <p class="station-brief">
+                  All 5 digital workshop stations are unlocked. Complete these 4 physical checks at your real workbench, invite your teacher to inspect your work, and enter the extra verification digit provided by your teacher.
+                </p>
+              </div>
+              <span id="s6-status-tag" class="kicker kicker--yellow">Awaiting Teacher Sign-Off</span>
+            </div>
+
+            <div class="task-list no-print">
+              <div class="task-box">
+                <div class="task-box__header">
+                  <h3 class="task-box__title">Physical Bench Verification Checklist</h3>
+                  <span id="bench-progress-pill" class="digit-pill">0 / 4 Checked</span>
+                </div>
+                <div class="checklist">
+                  <label class="check-row">
+                    <input id="bench-1" type="checkbox" onchange="updateBenchCheck('b1', this.checked)">
+                    <span><strong>1. PPE &amp; Machine Guard Check:</strong> Demonstrate correct PPE (goggles, no gloves near rotating machinery) and verify guards/extraction at a bench machine.</span>
+                  </label>
+                  <label class="check-row">
+                    <input id="bench-2" type="checkbox" onchange="updateBenchCheck('b2', this.checked)">
+                    <span><strong>2. Physical Tool Calibration:</strong> Set a marking/mortise gauge with a steel rule OR adjust a smoothing plane for fine shavings (&le; 0.5 mm) on scrap timber.</span>
+                  </label>
+                  <label class="check-row">
+                    <input id="bench-3" type="checkbox" onchange="updateBenchCheck('b3', this.checked)">
+                    <span><strong>3. Datum &amp; ±1 mm Tolerance Check:</strong> Pencil a face-side and face-edge datum on timber and measure an example component within ±1 mm.</span>
+                  </label>
+                  <label class="check-row">
+                    <input id="bench-4" type="checkbox" onchange="updateBenchCheck('b4', this.checked)">
+                    <span><strong>4. Dry-Cramping &amp; Squareness Check:</strong> Show your teacher a dry-cramped assembly with protective scrap pads and equal diagonals measured.</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="task-box">
+                <div class="task-box__header">
+                  <h3 class="task-box__title">Teacher Verification Digit</h3>
+                  <span class="digit-pill">Final Gate</span>
+                </div>
+                <div class="btn-row">
+                  <div class="field-group">
+                    <label class="field-label" for="teacher-digit-input">Enter teacher verification digit (1 digit)</label>
+                    <input
+                      id="teacher-digit-input"
+                      class="input-text input-code"
+                      type="text"
+                      inputmode="numeric"
+                      maxlength="1"
+                      placeholder="?"
+                      oninput="updateTeacherDigitDraft(this.value)"
+                    >
+                  </div>
+                  <button type="button" class="btn btn--primary" onclick="verifyTeacherCheckpoint()">
+                    <i data-lucide="award" style="width:16px;height:16px;" aria-hidden="true"></i>
+                    <span>Unlock Final Clearance</span>
+                  </button>
+                </div>
+                <div id="checkpoint-feedback" class="feedback"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- FINAL COMPLETION CERTIFICATE (VISIBLE WHEN UNLOCKED) -->
+          <div id="certificate-panel" class="certificate hidden" style="margin-top: var(--space-lg);">
+            <div class="certificate-header">
+              <div>
+                <span class="kicker kicker--positive">Workshop Clearance Achieved</span>
+                <h2 style="font-size: var(--headline-size); margin-top: var(--space-sm);">
+                  National 5 Practical Woodworking — Escape Room Certificate
+                </h2>
+              </div>
+              <div class="mono" style="text-align: right;">
+                <div><strong>Status:</strong> CLEARED</div>
+                <div id="cert-date">Date: —</div>
+              </div>
+            </div>
+
+            <div class="certificate-grid">
+              <div class="stat-tile">
+                <div class="stat-tile__label">Candidate</div>
+                <div class="stat-tile__value" id="cert-pupil-name" style="font-size:1.25rem;">Workshop Pupil</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-tile__label">Stations Unlocked</div>
+                <div class="stat-tile__value" id="cert-stations-count">5 / 5</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-tile__label">Bench Verification</div>
+                <div class="stat-tile__value" id="cert-teacher-status" style="font-size:1.25rem;">Verified (Code 7)</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-tile__label">Autonomous Hints Used</div>
+                <div class="stat-tile__value" id="cert-hints-count">0</div>
+              </div>
+            </div>
+
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Station</th>
+                  <th>Core National 5 Competencies Verified</th>
+                  <th class="num">Padlock Code</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>01. Safety Clearance &amp; PPE</strong></td>
+                  <td>Lathe PPE (no gloves on rotating machinery), machine guards, fault reporting, SQA safe-working rubric</td>
+                  <td class="num">4831</td>
+                </tr>
+                <tr>
+                  <td><strong>02. Tool Setup &amp; Adjustment</strong></td>
+                  <td>Mortise gauge (6 mm), smoothing plane (&le; 0.5 mm), chisel honing (30°), pillar drill (6 mm bit / 10 mm depth)</td>
+                  <td class="num">6530</td>
+                </tr>
+                <tr>
+                  <td><strong>03. Blueprint &amp; Cutting List</strong></td>
+                  <td>BSI line conventions, 3rd-angle projection, face-side/face-edge datums, ±1 mm tolerance, 3 mm waste allowance</td>
+                  <td class="num">3213</td>
+                </tr>
+                <tr>
+                  <td><strong>04. Timber &amp; Sustainability</strong></td>
+                  <td>Softwoods, hardwoods, manufactured boards (plywood, MDF, chipboard, blockboard), defects, FSC &amp; waste minimisation</td>
+                  <td class="num">4235</td>
+                </tr>
+                <tr>
+                  <td><strong>05. Complex Jointing Finale</strong></td>
+                  <td>Haunched M&amp;T, dovetail halving, stopped housing, corner rebate, dowel, dry-cramping, equal diagonals, problem-solving</td>
+                  <td class="num">3201</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="btn-row no-print">
+              <button type="button" class="btn btn--primary" onclick="printCertificate()">
+                <i data-lucide="printer" style="width:16px;height:16px;" aria-hidden="true"></i>
+                <span>Print / Save Certificate (PDF)</span>
+              </button>
+              <button type="button" class="btn btn--blue" onclick="downloadCertificateSummary()">
+                <i data-lucide="download" style="width:16px;height:16px;" aria-hidden="true"></i>
+                <span>Download Summary (.txt)</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+      </section>
+
+      <!-- SIDE RAIL: PADLOCK & AUTONOMOUS HINTS -->
+      <aside id="station-side-rail" class="side-rail no-print" aria-label="Station padlock and hints">
+        <div id="padlock-box" class="padlock-panel">
+          <div class="status-row">
+            <span class="kicker" id="padlock-station-label">Station 01 Lock</span>
+            <span class="mono" id="padlock-state-text">LOCKED</span>
+          </div>
+
+          <p id="padlock-pattern-hint" class="field-hint">
+            Solve the 4 puzzles on this bench to collect all 4 digits in order.
+          </p>
+
+          <div class="code-slots" aria-label="Discovered digits">
+            <div id="slot-0" class="code-slot">?</div>
+            <div id="slot-1" class="code-slot">?</div>
+            <div id="slot-2" class="code-slot">?</div>
+            <div id="slot-3" class="code-slot">?</div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="padlock-code-input">Enter 4-digit padlock code</label>
+            <input
+              id="padlock-code-input"
+              class="input-text input-code"
+              type="text"
+              inputmode="numeric"
+              maxlength="4"
+              placeholder="0000"
+              oninput="updateStationCodeDraft(this.value)"
+            >
+          </div>
+
+          <button id="unlock-station-btn" type="button" class="btn btn--primary" onclick="submitStationCode()">
+            <i data-lucide="lock-open" style="width:16px;height:16px;" aria-hidden="true"></i>
+            <span>Unlock Station</span>
+          </button>
+
+          <div id="padlock-feedback" class="feedback"></div>
+        </div>
+
+        <div class="hint-panel">
+          <div class="status-row">
+            <span class="kicker kicker--blue">Autonomous Hints</span>
+            <span id="hint-count-label" class="mono">0 / 3 shown</span>
+          </div>
+          <p class="field-hint">
+            Stuck on a workshop puzzle? Reveal one hint at a time — your hint record saves automatically.
+          </p>
+          <div id="hints-container" style="display:flex;flex-direction:column;gap:var(--space-sm);"></div>
+          <button id="reveal-hint-btn" type="button" class="btn" onclick="revealNextHint()">
+            <i data-lucide="lightbulb" style="width:16px;height:16px;" aria-hidden="true"></i>
+            <span>Reveal Next Hint</span>
+          </button>
+        </div>
+      </aside>
+    </main>
+
+    <!-- STAFF / TEACHER REFERENCE DRAWER (COLLAPSED BY DEFAULT) -->
+    <footer class="teacher-drawer no-print">
+      <div class="btn-row" style="justify-content: space-between; align-items: center;">
+        <p class="field-hint">
+          Grounded in SQA National 4/5 Practical Woodworking Course &amp; Unit Specifications, Practical Activity Log Book Commentaries, and BrightRed Practical Woodworking material.
+        </p>
+        <button id="teacher-toggle-btn" type="button" class="btn" onclick="toggleTeacherDrawer()">
+          <i data-lucide="key-round" style="width:16px;height:16px;" aria-hidden="true"></i>
+          <span>Teacher Key &amp; Verification Digit</span>
+        </button>
+      </div>
+
+      <div id="teacher-drawer-content" class="teacher-content">
+        <h3 style="margin-bottom: var(--space-sm);">For Teacher Use Only — Station Codes &amp; Bench Verification Digit</h3>
+        <p style="margin-bottom: var(--space-sm);">
+          When a pupil completes the physical Practical Extension Checkpoint at their bench, inspect their PPE/machine setup, gauge or plane adjustment, face-side/face-edge datum marks (±1 mm), and dry-cramped squareness check, then provide the verification digit: <strong class="mono" style="font-size:1.125rem;">7</strong>.
+        </p>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Station</th>
+              <th>Puzzle Breakdown</th>
+              <th class="num">Padlock Code</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>01. Safety Clearance &amp; PPE</td>
+              <td>4 safe PPE items (no gloves) • 8 total checks • 3/5 marks (2 interventions) • Rule 1 fault report</td>
+              <td class="num">4831</td>
+            </tr>
+            <tr>
+              <td>02. Tool Setup &amp; Adjustment</td>
+              <td>6 mm mortise/tenon • 0.5 mm max plane curl • 30° honing angle • 10 mm pillar drill depth</td>
+              <td class="num">6530</td>
+            </tr>
+            <tr>
+              <td>03. Blueprint &amp; Cutting List</td>
+              <td>3rd-angle projection • 2 datum marks • ±1 mm N5 tolerance • 3 mm sawing waste allowance</td>
+              <td class="num">3213</td>
+            </tr>
+            <tr>
+              <td>04. Timber &amp; Sustainability</td>
+              <td>4 manufactured boards • Specimen #2 cupping • 3-letter FSC mark • 5-ply odd-veneer / MDF dust</td>
+              <td class="num">4235</td>
+            </tr>
+            <tr>
+              <td>05. Complex Jointing Finale</td>
+              <td>Joint #3 stopped housing • 2 dry-cramp essentials • 0 mm diagonal difference • ±1 mm recovery</td>
+              <td class="num">3201</td>
+            </tr>
+            <tr>
+              <td>Extension Checkpoint</td>
+              <td>Physical bench verification by teacher</td>
+              <td class="num">7</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </footer>
+
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // CONFIGURATION & COURSE CONTENT (BACKTICK STRINGS FOR SAFETY)
+    // =========================================================================
+    const STATION_CODES = {
+      1: `4831`,
+      2: `6530`,
+      3: `3213`,
+      4: `4235`,
+      5: `3201`
+    };
+    const TEACHER_VERIFICATION_DIGIT = `7`;
+
+    const STATION_HINTS = {
+      1: [
+        {
+          tier: `Hint 1 • PPE Nudge`,
+          text: `Rotating machinery like the woodturning lathe and pillar drill can catch fabric or leather. Never select heavy gloves or loose drawstrings.`
+        },
+        {
+          tier: `Hint 2 • Log Book Rubric`,
+          text: `Every Safe Working Procedures intervention deducts 1 mark from 5. Two interventions = 3 marks. Count 4 safe PPE items + 4 machine checks = 8.`
+        },
+        {
+          tier: `Hint 3 • Code Pattern`,
+          text: `Digit 1 = 4 safe PPE items • Digit 2 = 8 total safety checks • Digit 3 = 3 marks • Digit 4 = 1 (Rule 1: isolate and report immediately).`
+        }
+      ],
+      2: [
+        {
+          tier: `Hint 1 • Gauge & Plane`,
+          text: `For a central 6 mm tenon on an 18 mm rail, set Pin 1 to 6 mm and Pin 2 to 12 mm (6 mm gap). A smoothing plane should cut fine curls up to 0.5 mm.`
+        },
+        {
+          tier: `Hint 2 • Honing & Drilling`,
+          text: `A chisel ground at 25° is honed at 30° on the oilstone. On the pillar drill, clamp in a machine vice with a 6 mm twist bit and 10 mm depth stop.`
+        },
+        {
+          tier: `Hint 3 • Code Pattern`,
+          text: `6 mm tenon (6) • 0.5 mm plane max (5) • 30° honing angle (3) • 10 mm drill depth units digit (0).`
+        }
+      ],
+      3: [
+        {
+          tier: `Hint 1 • Projection & Lines`,
+          text: `In UK BS 8888 drawings, the Plan sits above the Front Elevation in 3rd-angle projection. Dashed lines show hidden detail; chain lines show centres.`
+        },
+        {
+          tier: `Hint 2 • Datums & Allowances`,
+          text: `Measurements always reference your 2 datums (face-side and face-edge). National 5 demands ±1 mm accuracy, and rough cutting lists add 3 mm waste.`
+        },
+        {
+          tier: `Hint 3 • Code Pattern`,
+          text: `3rd-angle (3) • 2 datum surfaces (2) • ±1 mm N5 tolerance (1) • 3 mm sawing allowance (3).`
+        }
+      ],
+      4: [
+        {
+          tier: `Hint 1 • Board Families`,
+          text: `Pine, larch, and cedar are softwoods; oak, ash, and beech are hardwoods. The 4 N5 boards are plywood, MDF, chipboard, and blockboard.`
+        },
+        {
+          tier: `Hint 2 • Defects & Sustainability`,
+          text: `Specimen #2 curves across its width (cupping). FSC (3 letters) guarantees responsibly replanted forests. Plywood uses an odd number of veneers (e.g. 5-ply).`
+        },
+        {
+          tier: `Hint 3 • Code Pattern`,
+          text: `4 manufactured boards (4) • Specimen #2 cupping (2) • FSC 3-letter mark (3) • 5-ply odd veneer structure (5).`
+        }
+      ],
+      5: [
+        {
+          tier: `Hint 1 • Joint Recognition`,
+          text: `Joint #1 has a haunch step, #2 is dovetail halving, #3 is a stopped housing (hidden from front edge), #4 is a corner rebate, #5 is a dowel joint.`
+        },
+        {
+          tier: `Hint 2 • Cramping & Squareness`,
+          text: `Always use scrap wood pads and check dry-fit before PVA. Nudge the cramp skew slider to 0 so Diagonal AC equals Diagonal BD (0 mm difference).`
+        },
+        {
+          tier: `Hint 3 • Code Pattern`,
+          text: `Joint #3 stopped housing (3) • 2 dry-cramp checks (2) • 0 mm diagonal difference (0) • ±1 mm N5 tolerance recovery (1).`
+        }
+      ],
+      6: [
+        {
+          tier: `Hint 1 • Bench Check`,
+          text: `Tick all 4 physical bench tasks after demonstrating them at your workbench, then ask your teacher to inspect your work and share the verification digit.`
+        },
+        {
+          tier: `Hint 2 • Teacher Inspection`,
+          text: `Be ready to explain why gloves are unsafe on rotating machinery, show your datum marks, and check ±1 mm tolerance with a rule.`
+        },
+        {
+          tier: `Hint 3 • Staff Key`,
+          text: `If you are a teacher facilitating this session, open the Teacher Key drawer at the bottom of the page for the verification digit.`
+        }
+      ]
+    };
+
+    // =========================================================================
+    // DEFAULT & RUNTIME APPLICATION STATE
+    // =========================================================================
+    function createInitialState() {
+      return {
+        pupilName: ``,
+        activeStation: 1,
+        unlockedStations: [],
+        codeDrafts: { 1: ``, 2: ``, 3: ``, 4: ``, 5: `` },
+        discoveredDigits: {
+          1: [null, null, null, null],
+          2: [null, null, null, null],
+          3: [null, null, null, null],
+          4: [null, null, null, null],
+          5: [null, null, null, null]
+        },
+        hintsRevealed: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 },
+        s1: {
+          ppe: { goggles: false, gloves: false, ear: false, mask: false, apron: false, hoodie: false },
+          machine: { m1: false, m2: false, m3: false, m4: false },
+          q3: null,
+          q4: null
+        },
+        s2: {
+          pin1: 4,
+          pin2: 14,
+          planeDepth: 1.2,
+          planeMax: ``,
+          honeAngle: 20,
+          drillBit: ``,
+          drillDepth: ``,
+          drillClamp: ``
+        },
+        s3: {
+          proj: ``,
+          dashed: ``,
+          chain: ``,
+          q2: null,
+          q3: null,
+          cut1: ``,
+          cut2: ``,
+          cut3: ``
+        },
+        s4: {
+          mat1: ``, mat2: ``, mat3: ``, mat4: ``, mat5: ``, mat6: ``,
+          defect: null,
+          fsc: ``,
+          nesting: ``,
+          ply: ``,
+          mdf: ``
+        },
+        s5: {
+          j1: ``, j2: ``, j3: ``, j4: ``, j5: ``,
+          dry: { pads: false, fit: false, varnish: false, raw: false },
+          skew: 16,
+          q4: null
+        },
+        bench: { b1: false, b2: false, b3: false, b4: false },
+        teacherDigitDraft: ``,
+        checkpointUnlocked: false,
+        completedAt: ``
+      };
+    }
+
+    let appState = createInitialState();
+    let saveInFlight = false;
+    let pendingSave = false;
+
+    // =========================================================================
+    // PERSISTENCE LAYER (NOTEBOOK APP API SHIM)
+    // =========================================================================
+    function formatTimeNow() {
+      const d = new Date();
+      const pad = function(n) { return String(n).padStart(2, `0`); };
+      return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    function setSaveStatus(text, isSaving) {
+      const badge = document.getElementById(`save-status-badge`);
+      const label = document.getElementById(`save-status-text`);
+      if (label) label.textContent = text;
+      if (badge) {
+        if (isSaving) {
+          badge.classList.add(`save-badge--saving`);
+        } else {
+          badge.classList.remove(`save-badge--saving`);
+        }
+      }
+    }
+
+    async function persistState() {
+      setSaveStatus(`Saving…`, true);
+      if (saveInFlight) {
+        pendingSave = true;
+        return;
+      }
+      saveInFlight = true;
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+        setSaveStatus(`Saved • ${formatTimeNow()}`, false);
+      } catch (err) {
+        setSaveStatus(`Saved in session`, false);
+      } finally {
+        saveInFlight = false;
+        if (pendingSave) {
+          pendingSave = false;
+          persistState();
+        }
+      }
+    }
+
+    function mergeState(saved) {
+      const base = createInitialState();
+      if (!saved || typeof saved !== `object`) return base;
+      const merged = Object.assign({}, base, saved);
+      merged.codeDrafts = Object.assign({}, base.codeDrafts, saved.codeDrafts || {});
+      merged.discoveredDigits = Object.assign({}, base.discoveredDigits, saved.discoveredDigits || {});
+      merged.hintsRevealed = Object.assign({}, base.hintsRevealed, saved.hintsRevealed || {});
+      merged.s1 = Object.assign({}, base.s1, saved.s1 || {});
+      merged.s1.ppe = Object.assign({}, base.s1.ppe, (saved.s1 && saved.s1.ppe) || {});
+      merged.s1.machine = Object.assign({}, base.s1.machine, (saved.s1 && saved.s1.machine) || {});
+      merged.s2 = Object.assign({}, base.s2, saved.s2 || {});
+      merged.s3 = Object.assign({}, base.s3, saved.s3 || {});
+      merged.s4 = Object.assign({}, base.s4, saved.s4 || {});
+      merged.s5 = Object.assign({}, base.s5, saved.s5 || {});
+      merged.s5.dry = Object.assign({}, base.s5.dry, (saved.s5 && saved.s5.dry) || {});
+      merged.bench = Object.assign({}, base.bench, saved.bench || {});
+      merged.unlockedStations = Array.isArray(saved.unlockedStations) ? saved.unlockedStations : [];
+      return merged;
+    }
+
+    async function initApp() {
+      let restored = false;
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved) {
+            appState = mergeState(saved);
+            restored = true;
+          }
+        }
+      } catch (err) {
+        // Fallback to fresh state if host unavailable
+      }
+
+      restoreFormInputsFromState();
+      renderAll();
+      setSaveStatus(restored ? `Progress restored` : `Auto-save active`, false);
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    // =========================================================================
+    // NAVIGATION & UI RENDERING
+    // =========================================================================
+    function isStationAccessible(num) {
+      if (num === 1) return true;
+      if (num <= 5) {
+        return appState.unlockedStations.includes(num) || appState.unlockedStations.includes(num - 1);
+      }
+      if (num === 6) {
+        return appState.unlockedStations.length >= 5;
+      }
+      return false;
+    }
+
+    function selectStation(num) {
+      if (!isStationAccessible(num)) return;
+      appState.activeStation = num;
+      renderAll();
+      persistState();
+    }
+
+    function updatePupilName(val) {
+      appState.pupilName = val;
+      const certName = document.getElementById(`cert-pupil-name`);
+      if (certName) certName.textContent = val.trim() ? val.trim() : `Workshop Pupil`;
+      persistState();
+    }
+
+    function handleResetClick(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.classList.add(`btn--armed`);
+        const span = btn.querySelector(`span`);
+        if (span) span.textContent = `Click again to reset`;
+        const note = document.getElementById(`reset-status-note`);
+        if (note) note.textContent = `Warning: Click once more to clear all unlocked stations, codes, hints, and bench checks.`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.classList.remove(`btn--armed`);
+      const span = btn.querySelector(`span`);
+      if (span) span.textContent = `Reset progress`;
+      const note = document.getElementById(`reset-status-note`);
+      if (note) note.textContent = `Progress reset. Start fresh from Station 01.`;
+
+      appState = createInitialState();
+      restoreFormInputsFromState();
+      clearAllFeedback();
+      renderAll();
+      persistState();
+    }
+
+    function clearAllFeedback() {
+      const fbs = document.querySelectorAll(`.feedback`);
+      fbs.forEach(function(fb) {
+        fb.classList.remove(`feedback--visible`, `feedback--ok`, `feedback--err`, `feedback--info`);
+        fb.textContent = ``;
+      });
+    }
+
+    function showFeedback(id, msg, type) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = msg;
+      el.className = `feedback feedback--visible`;
+      if (type === `ok`) el.classList.add(`feedback--ok`);
+      else if (type === `err`) el.classList.add(`feedback--err`);
+      else el.classList.add(`feedback--info`);
+    }
+
+    function restoreFormInputsFromState() {
+      const nameInput = document.getElementById(`pupil-name-input`);
+      if (nameInput) nameInput.value = appState.pupilName || ``;
+
+      // Station 2 controls
+      const mg1 = document.getElementById(`s2-mg-pin1`);
+      const mg2 = document.getElementById(`s2-mg-pin2`);
+      if (mg1) mg1.value = appState.s2.pin1;
+      if (mg2) mg2.value = appState.s2.pin2;
+      updateMortiseGauge(true);
+
+      const pd = document.getElementById(`s2-plane-depth`);
+      const pm = document.getElementById(`s2-plane-max`);
+      if (pd) pd.value = appState.s2.planeDepth;
+      if (pm) pm.value = appState.s2.planeMax;
+      updatePlaneVisual(appState.s2.planeDepth, true);
+
+      const ha = document.getElementById(`s2-hone-angle`);
+      if (ha) ha.value = appState.s2.honeAngle;
+      updateChiselAngle(appState.s2.honeAngle, true);
+
+      const db = document.getElementById(`s2-drill-bit`);
+      const dd = document.getElementById(`s2-drill-depth`);
+      const dc = document.getElementById(`s2-drill-clamp`);
+      if (db) db.value = appState.s2.drillBit;
+      if (dd) dd.value = appState.s2.drillDepth;
+      if (dc) dc.value = appState.s2.drillClamp;
+
+      // Station 3 controls
+      const s3p = document.getElementById(`s3-proj`);
+      const s3d = document.getElementById(`s3-dashed`);
+      const s3c = document.getElementById(`s3-chain`);
+      const c1 = document.getElementById(`s3-cut-1`);
+      const c2 = document.getElementById(`s3-cut-2`);
+      const c3 = document.getElementById(`s3-cut-3`);
+      if (s3p) s3p.value = appState.s3.proj;
+      if (s3d) s3d.value = appState.s3.dashed;
+      if (s3c) s3c.value = appState.s3.chain;
+      if (c1) c1.value = appState.s3.cut1;
+      if (c2) c2.value = appState.s3.cut2;
+      if (c3) c3.value = appState.s3.cut3;
+
+      // Station 4 controls
+      for (let i = 1; i <= 6; i++) {
+        const sel = document.getElementById(`s4-mat-${i}`);
+        if (sel) sel.value = appState.s4[`mat${i}`] || ``;
+      }
+      const fsc = document.getElementById(`s4-fsc`);
+      const nest = document.getElementById(`s4-nesting`);
+      const ply = document.getElementById(`s4-ply`);
+      const mdf = document.getElementById(`s4-mdf`);
+      if (fsc) fsc.value = appState.s4.fsc;
+      if (nest) nest.value = appState.s4.nesting;
+      if (ply) ply.value = appState.s4.ply;
+      if (mdf) mdf.value = appState.s4.mdf;
+
+      // Station 5 controls
+      for (let i = 1; i <= 5; i++) {
+        const j = document.getElementById(`s5-j${i}`);
+        if (j) j.value = appState.s5[`j${i}`] || ``;
+      }
+      const sk = document.getElementById(`s5-skew-slider`);
+      if (sk) sk.value = appState.s5.skew;
+      updateDiagonalSkew(appState.s5.skew, true);
+
+      // Station 1 & 6 checkboxes
+      [`m1`, `m2`, `m3`, `m4`].forEach(function(k) {
+        const cb = document.getElementById(`s1-${k}`);
+        if (cb) cb.checked = !!appState.s1.machine[k];
+      });
+      [`b1`, `b2`, `b3`, `b4`].forEach(function(k, idx) {
+        const cb = document.getElementById(`bench-${idx + 1}`);
+        if (cb) cb.checked = !!appState.bench[k];
+      });
+      const td = document.getElementById(`teacher-digit-input`);
+      if (td) td.value = appState.teacherDigitDraft || ``;
+    }
+
+    function renderAll() {
+      const unlockedCount = appState.unlockedStations.length;
+      const statSt = document.getElementById(`stat-stations`);
+      const statCp = document.getElementById(`stat-checkpoint`);
+      if (statSt) statSt.textContent = `${unlockedCount} / 5`;
+      if (statCp) statCp.textContent = appState.checkpointUnlocked ? `Cleared` : (unlockedCount === 5 ? `Ready` : `Locked`);
+
+      // Nav tiles
+      for (let i = 1; i <= 6; i++) {
+        const tile = document.getElementById(`nav-station-${i}`);
+        const badge = document.getElementById(`nav-badge-${i}`);
+        const codeEl = document.getElementById(`nav-code-${i}`);
+        const view = document.getElementById(`station-view-${i}`);
+
+        const accessible = isStationAccessible(i);
+        const isActive = appState.activeStation === i;
+        const isUnlocked = i <= 5 ? appState.unlockedStations.includes(i) : appState.checkpointUnlocked;
+
+        if (tile) {
+          tile.classList.remove(`nav-tile--active`, `nav-tile--unlocked`, `nav-tile--locked`);
+          tile.disabled = !accessible;
+          if (!accessible) tile.classList.add(`nav-tile--locked`);
+          else if (isActive) tile.classList.add(`nav-tile--active`);
+          if (isUnlocked) tile.classList.add(`nav-tile--unlocked`);
+        }
+        if (badge) {
+          badge.textContent = isUnlocked ? `UNLOCKED` : (accessible ? `OPEN` : `LOCKED`);
+        }
+        if (codeEl && i <= 5) {
+          if (isUnlocked) {
+            codeEl.textContent = `Code: ${STATION_CODES[i]}`;
+          } else {
+            const digits = appState.discoveredDigits[i] || [null, null, null, null];
+            codeEl.textContent = `Code: ${digits.map(function(d) { return d === null ? `_` : d; }).join(` `)}`;
+          }
+        }
+        if (codeEl && i === 6) {
+          codeEl.textContent = appState.checkpointUnlocked ? `Verified: ${TEACHER_VERIFICATION_DIGIT}` : `Teacher Digit`;
+        }
+        if (view) {
+          if (isActive) view.classList.remove(`hidden`);
+          else view.classList.add(`hidden`);
+        }
+      }
+
+      // Station 1–5 status tags & task boxes
+      for (let s = 1; s <= 5; s++) {
+        const tag = document.getElementById(`s${s}-status-tag`);
+        const isUnl = appState.unlockedStations.includes(s);
+        if (tag) {
+          tag.textContent = isUnl ? `Unlocked • ${STATION_CODES[s]}` : `In Progress`;
+          tag.className = isUnl ? `kicker kicker--positive` : `kicker kicker--yellow`;
+        }
+        const digits = appState.discoveredDigits[s] || [null, null, null, null];
+        for (let d = 1; d <= 4; d++) {
+          const pill = document.getElementById(`s${s}-d${d}-pill`);
+          const box = document.getElementById(`s${s}-t${d}-box`);
+          const val = digits[d - 1];
+          if (pill) {
+            if (val !== null) {
+              pill.textContent = `Digit ${d}: ${val}`;
+              pill.classList.add(`digit-pill--revealed`);
+            } else {
+              pill.textContent = `Digit ${d}: ?`;
+              pill.classList.remove(`digit-pill--revealed`);
+            }
+          }
+          if (box) {
+            if (val !== null) box.classList.add(`task-box--solved`);
+            else box.classList.remove(`task-box--solved`);
+          }
+        }
+      }
+
+      // Render toggle buttons state
+      Object.keys(appState.s1.ppe).forEach(function(k) {
+        const btn = document.getElementById(`ppe-${k}`);
+        if (btn) {
+          if (appState.s1.ppe[k]) btn.classList.add(`choice-btn--selected`);
+          else btn.classList.remove(`choice-btn--selected`);
+        }
+      });
+      [5, 4, 3, 2].forEach(function(v) {
+        const btn = document.getElementById(`s1-q3-${v}`);
+        if (btn) btn.classList.toggle(`choice-btn--selected`, appState.s1.q3 === v);
+      });
+      [1, 2, 3].forEach(function(v) {
+        const btn = document.getElementById(`s1-q4-${v}`);
+        if (btn) btn.classList.toggle(`choice-btn--selected`, appState.s1.q4 === v);
+      });
+      [`a`, `b`, `c`].forEach(function(v) {
+        const btn = document.getElementById(`s3-q2-${v}`);
+        if (btn) btn.classList.toggle(`choice-btn--selected`, appState.s3.q2 === v);
+        const btn5 = document.getElementById(`s5-q4-${v}`);
+        if (btn5) btn5.classList.toggle(`choice-btn--selected`, appState.s5.q4 === v);
+      });
+      [2, 1, 5].forEach(function(v) {
+        const btn = document.getElementById(`s3-q3-${v}`);
+        if (btn) btn.classList.toggle(`choice-btn--selected`, appState.s3.q3 === v);
+      });
+      [1, 2, 3, 4].forEach(function(v) {
+        const btn = document.getElementById(`s4-def-${v}`);
+        if (btn) btn.classList.toggle(`choice-btn--selected`, appState.s4.defect === v);
+      });
+      Object.keys(appState.s5.dry).forEach(function(k) {
+        const btn = document.getElementById(`dry-${k}`);
+        if (btn) btn.classList.toggle(`choice-btn--selected`, !!appState.s5.dry[k]);
+      });
+
+      // Side rail (hide padlock when on Checkpoint 6, keep hints available)
+      renderSideRail();
+
+      // Checkpoint & Certificate
+      const benchCount = [`b1`, `b2`, `b3`, `b4`].filter(function(k) { return !!appState.bench[k]; }).length;
+      const bp = document.getElementById(`bench-progress-pill`);
+      if (bp) {
+        bp.textContent = `${benchCount} / 4 Checked`;
+        bp.classList.toggle(`digit-pill--revealed`, benchCount === 4);
+      }
+      const s6Tag = document.getElementById(`s6-status-tag`);
+      if (s6Tag) {
+        s6Tag.textContent = appState.checkpointUnlocked ? `Cleared & Verified` : `Awaiting Teacher Sign-Off`;
+        s6Tag.className = appState.checkpointUnlocked ? `kicker kicker--positive` : `kicker kicker--yellow`;
+      }
+      const certPanel = document.getElementById(`certificate-panel`);
+      if (certPanel) {
+        if (appState.checkpointUnlocked) certPanel.classList.remove(`hidden`);
+        else certPanel.classList.add(`hidden`);
+      }
+      const certName = document.getElementById(`cert-pupil-name`);
+      if (certName) certName.textContent = appState.pupilName.trim() ? appState.pupilName.trim() : `Workshop Pupil`;
+      const certDate = document.getElementById(`cert-date`);
+      if (certDate) certDate.textContent = `Date: ${appState.completedAt || new Date().toLocaleDateString(`en-GB`)}`;
+      const totalHints = Object.values(appState.hintsRevealed).reduce(function(a, b) { return a + b; }, 0);
+      const certHints = document.getElementById(`cert-hints-count`);
+      if (certHints) certHints.textContent = String(totalHints);
+    }
+
+    function renderSideRail() {
+      const st = appState.activeStation;
+      const padlockBox = document.getElementById(`padlock-box`);
+      const label = document.getElementById(`padlock-station-label`);
+      const stateText = document.getElementById(`padlock-state-text`);
+      const codeInput = document.getElementById(`padlock-code-input`);
+      const unlockBtn = document.getElementById(`unlock-station-btn`);
+      const fb = document.getElementById(`padlock-feedback`);
+
+      if (st === 6) {
+        if (padlockBox) padlockBox.classList.add(`hidden`);
+      } else {
+        if (padlockBox) padlockBox.classList.remove(`hidden`);
+        const isUnlocked = appState.unlockedStations.includes(st);
+        if (padlockBox) padlockBox.classList.toggle(`padlock-panel--unlocked`, isUnlocked);
+        if (label) label.textContent = `Station 0${st} Lock`;
+        if (stateText) stateText.textContent = isUnlocked ? `UNLOCKED` : `LOCKED`;
+
+        const digits = appState.discoveredDigits[st] || [null, null, null, null];
+        for (let i = 0; i < 4; i++) {
+          const slot = document.getElementById(`slot-${i}`);
+          if (slot) {
+            const val = digits[i];
+            slot.textContent = val !== null ? String(val) : `?`;
+            slot.classList.toggle(`code-slot--filled`, val !== null);
+          }
+        }
+        if (codeInput) {
+          codeInput.value = isUnlocked ? STATION_CODES[st] : (appState.codeDrafts[st] || ``);
+          codeInput.disabled = isUnlocked;
+        }
+        if (unlockBtn) {
+          unlockBtn.disabled = isUnlocked;
+          const span = unlockBtn.querySelector(`span`);
+          if (span) span.textContent = isUnlocked ? `Station Unlocked` : `Unlock Station`;
+        }
+        if (fb && !isUnlocked) {
+          fb.classList.remove(`feedback--visible`);
+        }
+      }
+
+      // Autonomous hints
+      const hintCount = appState.hintsRevealed[st] || 0;
+      const hintList = STATION_HINTS[st] || [];
+      const countLbl = document.getElementById(`hint-count-label`);
+      if (countLbl) countLbl.textContent = `${hintCount} / ${hintList.length} shown`;
+
+      const container = document.getElementById(`hints-container`);
+      if (container) {
+        container.innerHTML = ``;
+        for (let i = 0; i < hintCount && i < hintList.length; i++) {
+          const item = document.createElement(`div`);
+          item.className = `hint-item`;
+          const tier = document.createElement(`div`);
+          tier.className = `hint-item__tier`;
+          tier.textContent = hintList[i].tier;
+          const body = document.createElement(`div`);
+          body.textContent = hintList[i].text;
+          item.appendChild(tier);
+          item.appendChild(body);
+          container.appendChild(item);
+        }
+      }
+      const revealBtn = document.getElementById(`reveal-hint-btn`);
+      if (revealBtn) {
+        revealBtn.disabled = hintCount >= hintList.length;
+        const span = revealBtn.querySelector(`span`);
+        if (span) span.textContent = hintCount >= hintList.length ? `All Hints Shown` : `Reveal Next Hint`;
+      }
+    }
+
+    function setDiscoveredDigit(station, index, digit) {
+      if (!appState.discoveredDigits[station]) {
+        appState.discoveredDigits[station] = [null, null, null, null];
+      }
+      appState.discoveredDigits[station][index] = digit;
+      renderAll();
+      persistState();
+    }
+
+    // =========================================================================
+    // PADLOCK & HINTS HANDLERS
+    // =========================================================================
+    function updateStationCodeDraft(val) {
+      const st = appState.activeStation;
+      if (st >= 1 && st <= 5) {
+        appState.codeDrafts[st] = val.replace(/\D/g, ``).slice(0, 4);
+        const inp = document.getElementById(`padlock-code-input`);
+        if (inp) inp.value = appState.codeDrafts[st];
+        persistState();
+      }
+    }
+
+    function submitStationCode() {
+      const st = appState.activeStation;
+      if (st < 1 || st > 5) return;
+      const entered = (appState.codeDrafts[st] || ``).trim();
+      const target = STATION_CODES[st];
+
+      if (entered.length !== 4) {
+        showFeedback(`padlock-feedback`, `Enter all 4 digits from the station puzzles above.`, `err`);
+        return;
+      }
+      if (entered !== target) {
+        let matches = 0;
+        for (let i = 0; i < 4; i++) {
+          if (entered[i] === target[i]) matches++;
+        }
+        showFeedback(`padlock-feedback`, `Incorrect code (${matches} of 4 digits match in position). Check your puzzle answers or reveal a hint.`, `err`);
+        return;
+      }
+
+      if (!appState.unlockedStations.includes(st)) {
+        appState.unlockedStations.push(st);
+      }
+      appState.discoveredDigits[st] = target.split(``).map(Number);
+      showFeedback(`padlock-feedback`, `Station 0${st} unlocked! Moving to the next bench…`, `ok`);
+
+      if (st < 5) {
+        appState.activeStation = st + 1;
+      } else {
+        appState.activeStation = 6;
+      }
+      renderAll();
+      persistState();
+    }
+
+    function revealNextHint() {
+      const st = appState.activeStation;
+      const maxHints = (STATION_HINTS[st] || []).length;
+      const cur = appState.hintsRevealed[st] || 0;
+      if (cur < maxHints) {
+        appState.hintsRevealed[st] = cur + 1;
+        renderSideRail();
+        persistState();
+      }
+    }
+
+    // =========================================================================
+    // STATION 1 PUZZLES
+    // =========================================================================
+    function toggleS1Ppe(item) {
+      appState.s1.ppe[item] = !appState.s1.ppe[item];
+      renderAll();
+      persistState();
+    }
+
+    function checkS1Task1() {
+      const p = appState.s1.ppe;
+      if (p.gloves || p.hoodie) {
+        showFeedback(`s1-t1-feedback`, `Unsafe item selected! Never wear gloves or loose drawstrings near rotating machinery such as a lathe or pillar drill — entanglement hazard.`, `err`);
+        return;
+      }
+      if (p.goggles && p.ear && p.mask && p.apron) {
+        showFeedback(`s1-t1-feedback`, `Correct! Those 4 safe PPE items protect your eyes, ears, lungs, and clothing with zero snag hazards. Digit 1 = 4.`, `ok`);
+        setDiscoveredDigit(1, 0, 4);
+      } else {
+        showFeedback(`s1-t1-feedback`, `Not complete yet — select all 4 safe protective items required for turning.`, `err`);
+      }
+    }
+
+    function updateS1MachineCheck(key, checked) {
+      appState.s1.machine[key] = !!checked;
+      persistState();
+    }
+
+    function checkS1Task2() {
+      const m = appState.s1.machine;
+      if (m.m1 && m.m2 && m.m3 && m.m4) {
+        showFeedback(`s1-t2-feedback`, `All 4 machine checks cleared! Combined with the 4 PPE items, you have completed 8 safety points. Digit 2 = 8.`, `ok`);
+        setDiscoveredDigit(1, 1, 8);
+      } else {
+        showFeedback(`s1-t2-feedback`, `Tick and verify all 4 pre-start pillar drill checks (guard/chuck key, vice clamping, cables/NVR stop, dust extraction).`, `err`);
+      }
+    }
+
+    function selectS1Q3(val) {
+      appState.s1.q3 = val;
+      if (val === 3) {
+        showFeedback(`s1-t3-feedback`, `Correct! Two assessor interventions drop the Safe Working Procedures mark from 5 to 3. Digit 3 = 3.`, `ok`);
+        setDiscoveredDigit(1, 2, 3);
+      } else {
+        showFeedback(`s1-t3-feedback`, `Recheck the SQA mark scheme: 5 = no reminders, 4 = 1 reminder, 3 = 2 reminders, 2 = 3–4 reminders.`, `err`);
+        renderAll();
+        persistState();
+      }
+    }
+
+    function selectS1Q4(val) {
+      appState.s1.q4 = val;
+      if (val === 1) {
+        showFeedback(`s1-t4-feedback`, `Correct! Rule 1: never plug in faulty equipment — isolate, label defective, and report immediately. Digit 4 = 1.`, `ok`);
+        setDiscoveredDigit(1, 3, 1);
+      } else {
+        showFeedback(`s1-t4-feedback`, `Unsafe choice! Damaged cables risk electric shock and must never be used or hidden.`, `err`);
+        renderAll();
+        persistState();
+      }
+    }
+
+    // =========================================================================
+    // STATION 2 PUZZLES
+    // =========================================================================
+    function updateMortiseGauge(skipSave) {
+      const p1El = document.getElementById(`s2-mg-pin1`);
+      const p2El = document.getElementById(`s2-mg-pin2`);
+      if (!p1El || !p2El) return;
+      const v1 = Number(p1El.value);
+      const v2 = Number(p2El.value);
+      appState.s2.pin1 = v1;
+      appState.s2.pin2 = v2;
+
+      const lbl1 = document.getElementById(`s2-mg-pin1-val`);
+      const lbl2 = document.getElementById(`s2-mg-pin2-val`);
+      if (lbl1) lbl1.textContent = `${v1} mm`;
+      if (lbl2) lbl2.textContent = `${v2} mm`;
+
+      const x1 = 140 + (v1 * 10);
+      const x2 = 140 + (v2 * 10);
+      const line1 = document.getElementById(`svg-mg-pin1`);
+      const line2 = document.getElementById(`svg-mg-pin2`);
+      const dot1 = document.getElementById(`svg-mg-dot1`);
+      const dot2 = document.getElementById(`svg-mg-dot2`);
+      const readout = document.getElementById(`svg-mg-readout`);
+
+      if (line1) { line1.setAttribute(`x1`, x1); line1.setAttribute(`x2`, x1); }
+      if (line2) { line2.setAttribute(`x1`, x2); line2.setAttribute(`x2`, x2); }
+      if (dot1) dot1.setAttribute(`cx`, x1);
+      if (dot2) dot2.setAttribute(`cx`, x2);
+      if (readout) {
+        const gap = Math.abs(v2 - v1);
+        readout.textContent = `Gap between pins: ${gap} mm`;
+      }
+      if (!skipSave) persistState();
+    }
+
+    function checkS2Task1() {
+      const low = Math.min(appState.s2.pin1, appState.s2.pin2);
+      const high = Math.max(appState.s2.pin1, appState.s2.pin2);
+      if (low === 6 && high === 12) {
+        showFeedback(`s2-t1-feedback`, `Spot on! 6 mm shoulder + 6 mm central tenon + 6 mm shoulder = 18 mm rail. Digit 1 = 6.`, `ok`);
+        setDiscoveredDigit(2, 0, 6);
+      } else {
+        showFeedback(`s2-t1-feedback`, `Check your pins against the 18 mm rail: for a central 6 mm tenon, set the pins to 6 mm and 12 mm from the stock.`, `err`);
+      }
+    }
+
+    function updatePlaneVisual(val, skipSave) {
+      const d = Number(val);
+      appState.s2.planeDepth = d;
+      const lbl = document.getElementById(`s2-plane-val`);
+      if (lbl) lbl.textContent = `${d.toFixed(1)} mm`;
+
+      const txt = document.getElementById(`svg-plane-text`);
+      const curl = document.getElementById(`svg-plane-curl`);
+      if (txt) {
+        if (d === 0) txt.textContent = `Projection: 0.0 mm (No cut)`;
+        else if (d <= 0.5) txt.textContent = `Projection: ${d.toFixed(1)} mm (Thin finishing curls)`;
+        else txt.textContent = `Projection: ${d.toFixed(1)} mm (Too deep — chattering!)`;
+      }
+      if (curl) {
+        curl.style.opacity = d === 0 ? `0` : `1`;
+        curl.setAttribute(`stroke-width`, d <= 0.5 ? `2.5` : `6`);
+      }
+      if (!skipSave) persistState();
+    }
+
+    function checkS2Task2() {
+      const sel = document.getElementById(`s2-plane-max`);
+      const maxVal = sel ? sel.value : ``;
+      appState.s2.planeMax = maxVal;
+      const d = Number(appState.s2.planeDepth);
+      if (d <= 0 || d > 0.5) {
+        showFeedback(`s2-t2-feedback`, `Adjust the blade projection slider into the thin-curl finishing range (0.1 to 0.5 mm) before testing on scrap wood.`, `err`);
+        persistState();
+        return;
+      }
+      if (maxVal !== `0.5`) {
+        showFeedback(`s2-t2-feedback`, `Blade cuts cleanly, now select the correct maximum finishing adjustment tolerance (up to 0.5 mm).`, `err`);
+        persistState();
+        return;
+      }
+      showFeedback(`s2-t2-feedback`, `Smooth ribbon curls achieved on scrap wood within the 0.5 mm limit! Digit 2 = 5.`, `ok`);
+      setDiscoveredDigit(2, 1, 5);
+    }
+
+    function updateChiselAngle(val, skipSave) {
+      const deg = Number(val);
+      appState.s2.honeAngle = deg;
+      const lbl = document.getElementById(`s2-hone-val`);
+      if (lbl) lbl.textContent = `${deg}°`;
+      const grp = document.getElementById(`svg-chisel-group`);
+      if (grp) grp.setAttribute(`transform`, `translate(220, 110) rotate(-${deg})`);
+      const rd = document.getElementById(`svg-honing-readout`);
+      if (rd) rd.textContent = `Honing Angle: ${deg}°`;
+      if (!skipSave) persistState();
+    }
+
+    function checkS2Task3() {
+      if (Number(appState.s2.honeAngle) === 30) {
+        showFeedback(`s2-t3-feedback`, `Correct! Honing at 30° on the oilstone creates a sharp micro-bevel on a 25° ground chisel. Digit 3 = 3.`, `ok`);
+        setDiscoveredDigit(2, 2, 3);
+      } else {
+        showFeedback(`s2-t3-feedback`, `Try again: tilt the chisel 5° higher than its 25° grinding bevel for honing.`, `err`);
+      }
+    }
+
+    function checkS2Task4() {
+      const bit = document.getElementById(`s2-drill-bit`);
+      const depth = document.getElementById(`s2-drill-depth`);
+      const clamp = document.getElementById(`s2-drill-clamp`);
+      appState.s2.drillBit = bit ? bit.value : ``;
+      appState.s2.drillDepth = depth ? depth.value : ``;
+      appState.s2.drillClamp = clamp ? clamp.value : ``;
+
+      if (appState.s2.drillBit !== `6mm-twist`) {
+        showFeedback(`s2-t4-feedback`, `Select the 6 mm Twist Drill Bit specified on the job sheet.`, `err`);
+        persistState();
+        return;
+      }
+      if (Number(appState.s2.drillDepth) !== 10) {
+        showFeedback(`s2-t4-feedback`, `Set the depth stop collar to 10 mm as required.`, `err`);
+        persistState();
+        return;
+      }
+      if (appState.s2.drillClamp !== `vice`) {
+        showFeedback(`s2-t4-feedback`, `Always clamp the workpiece in a machine vice — never hold by hand or wear gloves.`, `err`);
+        persistState();
+        return;
+      }
+      showFeedback(`s2-t4-feedback`, `Pillar drill calibrated: 6 mm twist bit, 10 mm depth stop, clamped in vice! Units digit of 10 mm gives Digit 4 = 0.`, `ok`);
+      setDiscoveredDigit(2, 3, 0);
+    }
+
+    // =========================================================================
+    // STATION 3 PUZZLES
+    // =========================================================================
+    function checkS3Task1() {
+      const p = document.getElementById(`s3-proj`);
+      const d = document.getElementById(`s3-dashed`);
+      const c = document.getElementById(`s3-chain`);
+      appState.s3.proj = p ? p.value : ``;
+      appState.s3.dashed = d ? d.value : ``;
+      appState.s3.chain = c ? c.value : ``;
+
+      if (appState.s3.proj === `3rd` && appState.s3.dashed === `hidden` && appState.s3.chain === `centre`) {
+        showFeedback(`s3-t1-feedback`, `Decoded! 3rd-angle orthographic projection places the Plan above the Front Elevation, dashed lines show hidden detail, and chain lines mark centres. Digit 1 = 3.`, `ok`);
+        setDiscoveredDigit(3, 0, 3);
+      } else {
+        showFeedback(`s3-t1-feedback`, `Check the BSI Symbols Key beside the drawing and verify all three dropdowns.`, `err`);
+        persistState();
+      }
+    }
+
+    function selectS3Q2(val) {
+      appState.s3.q2 = val;
+      if (val === `a`) {
+        showFeedback(`s3-t2-feedback`, `Correct! Face-side and face-edge are the 2 true reference datums for all measuring and marking out. Digit 2 = 2.`, `ok`);
+        setDiscoveredDigit(3, 1, 2);
+      } else {
+        showFeedback(`s3-t2-feedback`, `Incorrect — face-side and face-edge marks identify the two flat, square datum surfaces on prepared timber.`, `err`);
+        renderAll();
+        persistState();
+      }
+    }
+
+    function selectS3Q3(val) {
+      appState.s3.q3 = val;
+      if (val === 1) {
+        showFeedback(`s3-t3-feedback`, `Correct! National 5 Practical Woodworking requires dimensional accuracy within ±1 mm. Digit 3 = 1.`, `ok`);
+        setDiscoveredDigit(3, 2, 1);
+      } else {
+        showFeedback(`s3-t3-feedback`, `Not quite — ±2 mm is National 4; National 5 tightens the tolerance to ±1 mm.`, `err`);
+        renderAll();
+        persistState();
+      }
+    }
+
+    function checkS3Task4() {
+      const c1 = document.getElementById(`s3-cut-1`);
+      const c2 = document.getElementById(`s3-cut-2`);
+      const c3 = document.getElementById(`s3-cut-3`);
+      appState.s3.cut1 = c1 ? c1.value : ``;
+      appState.s3.cut2 = c2 ? c2.value : ``;
+      appState.s3.cut3 = c3 ? c3.value : ``;
+
+      if (Number(appState.s3.cut1) === 243 && Number(appState.s3.cut2) === 183 && Number(appState.s3.cut3) === 123) {
+        showFeedback(`s3-t4-feedback`, `Cutting list complete (243 mm, 183 mm, 123 mm) using the 3 mm sawing waste allowance! Digit 4 = 3.`, `ok`);
+        setDiscoveredDigit(3, 3, 3);
+      } else {
+        showFeedback(`s3-t4-feedback`, `Add exactly 3 mm sawing waste allowance to each finished length (240 + 3, 180 + 3, 120 + 3).`, `err`);
+        persistState();
+      }
+    }
+
+    // =========================================================================
+    // STATION 4 PUZZLES
+    // =========================================================================
+    function checkS4Task1() {
+      for (let i = 1; i <= 6; i++) {
+        const el = document.getElementById(`s4-mat-${i}`);
+        appState.s4[`mat${i}`] = el ? el.value : ``;
+      }
+      const s = appState.s4;
+      const ok = s.mat1 === `softwood` && s.mat2 === `hardwood` && s.mat3 === `softwood` &&
+                 s.mat4 === `hardwood` && s.mat5 === `board` && s.mat6 === `board`;
+      if (ok) {
+        showFeedback(`s4-t1-feedback`, `All 6 materials classified! Remember there are 4 manufactured boards in the N5 course (plywood, MDF, chipboard, blockboard). Digit 1 = 4.`, `ok`);
+        setDiscoveredDigit(4, 0, 4);
+      } else {
+        showFeedback(`s4-t1-feedback`, `Check your classifications: Pine, larch & cedar are coniferous softwoods; oak, ash & beech are deciduous hardwoods.`, `err`);
+        persistState();
+      }
+    }
+
+    function selectS4Defect(num) {
+      appState.s4.defect = num;
+      if (num === 2) {
+        showFeedback(`s4-t2-feedback`, `Correct! Specimen #2 shows cupping across the board width. Digit 2 = 2.`, `ok`);
+        setDiscoveredDigit(4, 1, 2);
+      } else {
+        showFeedback(`s4-t2-feedback`, `Look closely at the cross-sections: #1 is a dead knot, #3 is an end split, and #4 is wane.`, `err`);
+        renderAll();
+        persistState();
+      }
+    }
+
+    function checkS4Task3() {
+      const f = document.getElementById(`s4-fsc`);
+      const n = document.getElementById(`s4-nesting`);
+      appState.s4.fsc = f ? f.value : ``;
+      appState.s4.nesting = n ? n.value : ``;
+
+      if (appState.s4.fsc === `forest` && appState.s4.nesting === `nest`) {
+        showFeedback(`s4-t3-feedback`, `Confirmed! The 3-letter FSC mark guarantees sustainably managed forests, and nesting parts saves reusable offcuts. Digit 3 = 3.`, `ok`);
+        setDiscoveredDigit(4, 2, 3);
+      } else {
+        showFeedback(`s4-t3-feedback`, `Select both the Forest Stewardship Council meaning and the waste-minimising nesting layout.`, `err`);
+        persistState();
+      }
+    }
+
+    function checkS4Task4() {
+      const p = document.getElementById(`s4-ply`);
+      const m = document.getElementById(`s4-mdf`);
+      appState.s4.ply = p ? p.value : ``;
+      appState.s4.mdf = m ? m.value : ``;
+
+      if (appState.s4.ply === `plywood` && appState.s4.mdf === `mdf`) {
+        showFeedback(`s4-t4-feedback`, `Correct! Plywood uses odd numbers of cross-banded veneers (such as 5-ply), and MDF requires extraction/mask for fine dust. Digit 4 = 5.`, `ok`);
+        setDiscoveredDigit(4, 3, 5);
+      } else {
+        showFeedback(`s4-t4-feedback`, `Match plywood to odd-numbered cross-banded veneers and MDF to fine hazardous resin dust.`, `err`);
+        persistState();
+      }
+    }
+
+    // =========================================================================
+    // STATION 5 PUZZLES
+    // =========================================================================
+    function checkS5Task1() {
+      for (let i = 1; i <= 5; i++) {
+        const el = document.getElementById(`s5-j${i}`);
+        appState.s5[`j${i}`] = el ? el.value : ``;
+      }
+      const s = appState.s5;
+      const ok = s.j1 === `haunched` && s.j2 === `dovetail` && s.j3 === `stopped` &&
+                 s.j4 === `rebate` && s.j5 === `dowel`;
+      if (ok) {
+        showFeedback(`s5-t1-feedback`, `All 5 National 5 joints identified! Joint #3 is the Stopped Housing that hides the shelf trench at the front. Digit 1 = 3.`, `ok`);
+        setDiscoveredDigit(5, 0, 3);
+      } else {
+        showFeedback(`s5-t1-feedback`, `Check the joint clues under each diagram: #1 has a haunch step, #2 resists pull, #3 stops short, #4 steps a corner, #5 uses a peg.`, `err`);
+        persistState();
+      }
+    }
+
+    function toggleS5Dry(key) {
+      appState.s5.dry[key] = !appState.s5.dry[key];
+      renderAll();
+      persistState();
+    }
+
+    function checkS5Task2() {
+      const d = appState.s5.dry;
+      if (d.varnish || d.raw) {
+        showFeedback(`s5-t2-feedback`, `Incorrect choice! Never varnish inside a joint (blocks PVA bond) and never clamp bare metal jaws straight onto timber.`, `err`);
+        return;
+      }
+      if (d.pads && d.fit) {
+        showFeedback(`s5-t2-feedback`, `Correct! Those 2 dry-cramping checks (protective scrap pads + dry-fit check) prevent bruising and glue-up panic. Digit 2 = 2.`, `ok`);
+        setDiscoveredDigit(5, 1, 2);
+      } else {
+        showFeedback(`s5-t2-feedback`, `Select both safe dry-cramping steps above.`, `err`);
+      }
+    }
+
+    function updateDiagonalSkew(val, skipSave) {
+      const skew = Number(val);
+      appState.s5.skew = skew;
+
+      const frame = document.getElementById(`svg-diag-frame`);
+      const acLine = document.getElementById(`svg-diag-ac`);
+      const bdLine = document.getElementById(`svg-diag-bd`);
+      const acText = document.getElementById(`diag-ac-text`);
+      const bdText = document.getElementById(`diag-bd-text`);
+      const diffText = document.getElementById(`diag-diff-text`);
+
+      const cx = 160 + skew;
+      const dx = 440 + skew;
+      if (frame) frame.setAttribute(`points`, `160,30 440,30 ${dx},150 ${cx},150`);
+      if (acLine) { acLine.setAttribute(`x2`, dx); }
+      if (bdLine) { bdLine.setAttribute(`x2`, cx); }
+
+      const acLen = Math.round(721 + (skew * 0.5));
+      const bdLen = Math.round(721 - (skew * 0.5));
+      const diff = Math.abs(acLen - bdLen);
+
+      if (acText) acText.textContent = `AC: ${acLen} mm`;
+      if (bdText) bdText.textContent = `BD: ${bdLen} mm`;
+      if (diffText) diffText.textContent = `Difference: ${diff} mm`;
+
+      if (!skipSave) persistState();
+    }
+
+    function checkS5Task3() {
+      if (Number(appState.s5.skew) === 0) {
+        showFeedback(`s5-t3-feedback`, `Equal diagonals achieved (AC = BD = 721 mm, difference = 0 mm)! Your frame corners are 90° square. Digit 3 = 0.`, `ok`);
+        setDiscoveredDigit(5, 2, 0);
+      } else {
+        showFeedback(`s5-t3-feedback`, `Frame is still out of square — adjust the sash cramp skew until AC equals BD (0 mm difference).`, `err`);
+      }
+    }
+
+    function selectS5Q4(val) {
+      appState.s5.q4 = val;
+      if (val === `a`) {
+        showFeedback(`s5-t4-feedback`, `Excellent workshop judgement! Remaking or cleanly packing keeps within ±1 mm tolerance and maintains joint strength. Digit 4 = 1.`, `ok`);
+        setDiscoveredDigit(5, 3, 1);
+      } else {
+        showFeedback(`s5-t4-feedback`, `PVA glue has poor gap-filling strength and un-drilled nails split timber. Try again!`, `err`);
+        renderAll();
+        persistState();
+      }
+    }
+
+    // =========================================================================
+    // PRACTICAL EXTENSION CHECKPOINT & CERTIFICATE
+    // =========================================================================
+    function updateBenchCheck(key, checked) {
+      appState.bench[key] = !!checked;
+      renderAll();
+      persistState();
+    }
+
+    function updateTeacherDigitDraft(val) {
+      appState.teacherDigitDraft = val.replace(/\D/g, ``).slice(0, 1);
+      const inp = document.getElementById(`teacher-digit-input`);
+      if (inp) inp.value = appState.teacherDigitDraft;
+      persistState();
+    }
+
+    function verifyTeacherCheckpoint() {
+      const allBench = [`b1`, `b2`, `b3`, `b4`].every(function(k) { return !!appState.bench[k]; });
+      if (!allBench) {
+        showFeedback(`checkpoint-feedback`, `Complete and tick all 4 physical bench checks before entering your teacher’s verification digit.`, `err`);
+        return;
+      }
+      if ((appState.teacherDigitDraft || ``).trim() !== TEACHER_VERIFICATION_DIGIT) {
+        showFeedback(`checkpoint-feedback`, `Incorrect teacher verification digit. Present your bench work to your teacher to receive the clearance digit.`, `err`);
+        return;
+      }
+      appState.checkpointUnlocked = true;
+      appState.completedAt = new Date().toLocaleDateString(`en-GB`);
+      showFeedback(`checkpoint-feedback`, `Final workshop clearance unlocked! Your printable certificate is ready below.`, `ok`);
+      renderAll();
+      persistState();
+    }
+
+    function printCertificate() {
+      window.print();
+    }
+
+    function downloadCertificateSummary() {
+      const name = appState.pupilName.trim() ? appState.pupilName.trim() : `Workshop Pupil`;
+      const hints = Object.values(appState.hintsRevealed).reduce(function(a, b) { return a + b; }, 0);
+      const lines = [
+        `NATIONAL 5 PRACTICAL WOODWORKING — WORKSHOP ESCAPE ROOM CERTIFICATE`,
+        `====================================================================`,
+        `Candidate: ${name}`,
+        `Completion Date: ${appState.completedAt || new Date().toLocaleDateString(`en-GB`)}`,
+        `Stations Unlocked: ${appState.unlockedStations.length} / 5`,
+        `Practical Extension Checkpoint: Verified (Teacher Digit ${TEACHER_VERIFICATION_DIGIT})`,
+        `Autonomous Hints Used: ${hints}`,
+        ``,
+        `Station Codes Unlocked:`,
+        `- Station 01 (Safety Clearance & PPE): ${STATION_CODES[1]}`,
+        `- Station 02 (Tool Setup & Adjustment): ${STATION_CODES[2]}`,
+        `- Station 03 (Blueprint & Cutting List): ${STATION_CODES[3]}`,
+        `- Station 04 (Timber & Sustainability): ${STATION_CODES[4]}`,
+        `- Station 05 (Complex Jointing Finale): ${STATION_CODES[5]}`
+      ].join(`\n`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: lines,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `n5-woodworking-escape-certificate.txt`
+        });
+      } else {
+        const blob = new Blob([lines], { type: `text/plain;charset=utf-8` });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement(`a`);
+        a.href = url;
+        a.download = `n5-woodworking-escape-certificate.txt`;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    function toggleTeacherDrawer() {
+      const drawer = document.getElementById(`teacher-drawer-content`);
+      if (!drawer) return;
+      drawer.classList.toggle(`teacher-content--open`);
+    }
+
+    // Boot
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
